@@ -1,208 +1,128 @@
 # CareConnect
 
-Platform donasi dan relawan: pengguna mengajukan galang dana, admin meninjaunya, donatur mengirim donasi beserta bukti transfer, dan admin memverifikasi satu per satu sebelum dana dihitung.
+CareConnect is a full-stack donation and volunteer management platform built for an Indonesian community-aid workflow. Users can propose fundraising campaigns, submit donations with payment proof, register as volunteers, and track their activity. Administrators review campaigns, verify donations, and manage volunteer applications.
 
 [![CI](https://github.com/Shapiere/Care-Connect/actions/workflows/ci.yml/badge.svg)](https://github.com/Shapiere/Care-Connect/actions/workflows/ci.yml)
 
-**Demo:** _(belum di-deploy — lihat [Deployment](#deployment))_
+> **Portfolio project:** CareConnect is designed as a complete local demonstration, not as a live fundraising service. All seeded accounts, campaigns, and transactions are fictional.
 
+## Why this project stands out
 
-## Daftar isi
+- **End-to-end ownership:** product flow, interface, API, database model, tests, security controls, and CI were implemented by [Shapiere Januar Rafiansyah](https://github.com/Shapiere).
+- **Real business workflow:** campaign review, donation proof verification, volunteer approval, audit metadata, and in-app notifications work together across three roles.
+- **Data integrity by design:** verified donation totals are recalculated inside serializable database transactions, money uses PostgreSQL `Decimal`, and donation history cannot be orphaned by project deletion.
+- **Security-focused uploads:** images are checked by file signature, decoded, stripped of metadata, re-encoded, and served through authorization-aware routes.
+- **Evidence-backed quality:** 110 automated tests, 35 seeded API integration checks against PostgreSQL, linting, formatting, production builds, and migration drift checks run in CI.
 
-- [Akun demo](#akun-demo)
-- [Fitur](#fitur)
-- [Tech stack](#tech-stack)
-- [Arsitektur](#arsitektur)
-- [Keamanan](#keamanan)
-- [Testing](#testing)
-- [Menjalankan secara lokal](#menjalankan-secara-lokal)
-- [Referensi API](#referensi-api)
-- [Deployment](#deployment)
-- [Rencana selanjutnya](#rencana-selanjutnya)
+## Product workflow
 
-## Akun demo
-
-Tersedia setelah menjalankan `npm run seed` di folder `backend`.
-
-| Peran | Email                 | Password   |
-| ----- | --------------------- | ---------- |
-| Admin | `admin@careconnect.id` | `admin123` |
-| User  | `budi@example.com`     | `user1234` |
-| User  | `siti@example.com`     | `user1234` |
-
-Akun admin **hanya** dibuat lewat seed. Form registrasi publik tidak bisa membuat admin.
-
-## Fitur
-
-**Pengunjung (tanpa akun)**
-
-- Menjelajah, mencari, dan memfilter galang dana berdasarkan kategori
-- Melihat progres dana dan daftar donatur (nama tampilan saja, tanpa data kontak)
-- Berdonasi sebagai tamu — cukup isi nama, email, dan WhatsApp untuk konfirmasi
-
-**Pengguna terdaftar**
-
-- Berdonasi dengan unggah bukti transfer, lalu memantau status verifikasinya
-- Mengajukan galang dana sendiri dan mengelolanya di halaman **Galang Dana Saya**
-- Memperbaiki pengajuan yang ditolak — otomatis kembali ke antrean review
-- Mendaftar sebagai relawan pada kegiatan tertentu
-- Notifikasi in-app untuk setiap perubahan status
-
-**Admin**
-
-- Meninjau pengajuan galang dana; penolakan wajib disertai alasan yang dikirim ke pengaju
-- Memverifikasi donasi sambil melihat bukti transfer, dengan jejak audit siapa dan kapan
-- Menyetujui atau menolak pendaftar relawan
-- Dasbor statistik yang membedakan dana terverifikasi dan yang masih menunggu
-
-## Tech stack
-
-| Lapisan       | Teknologi                                                         |
-| ------------- | ----------------------------------------------------------------- |
-| Frontend      | React 18, Vite, React Router 6, CSS Modules                       |
-| Backend       | Node.js 20, Express 4                                             |
-| Database      | PostgreSQL + Prisma ORM (migrasi berversi)                        |
-| Autentikasi   | JWT (HS256) + bcrypt (cost 12)                                    |
-| Validasi      | Zod, dipasang sebagai middleware                                  |
-| Keamanan      | Helmet, CORS allowlist, express-rate-limit, sharp (re-encode upload) |
-| Testing       | Vitest + Supertest (102 test, tanpa perlu database)                |
-| Kualitas kode | ESLint 9 (flat config) + Prettier, dijalankan di CI               |
-
-Tidak ada UI library. Seluruh komponen dan style ditulis sendiri.
-
-## Arsitektur
-
-```
-backend/
-  index.js                 entry point: validasi env, listen, graceful shutdown
-  prisma/
-    schema.prisma          enum, index, relasi
-    migrations/            riwayat migrasi berversi
-    seed.js                data demo yang konsisten dengan aturan bisnis
-  src/
-    app.js                 perakitan Express (dipakai server & test)
-    config/                env tervalidasi, Prisma client, konfigurasi upload
-    middleware/            auth, role, validate, rate limit, error handler
-    validators/            skema Zod per domain
-    models/                akses data — satu-satunya lapisan yang menyentuh Prisma
-    controllers/           HTTP: otorisasi, aturan bisnis, bentuk response
-    routes/                pemasangan endpoint + middleware
-    services/              penyimpanan file (verifikasi magic bytes)
-  tests/                   102 test dengan Prisma client tiruan
-
-frontend/
-  src/
-    lib/api.js             satu-satunya client HTTP; menangani 401 dan token
-    lib/categories.js      enum kategori, sinkron dengan Prisma
-    lib/format.js          format rupiah, tanggal, progres
-    context/               AuthProvider
-    hooks/                 useAuth, useModalBehavior (focus trap, Escape)
-    components/            komponen yang dipakai lintas halaman
-    pages/                 satu file per route
+```mermaid
+flowchart LR
+    U[User proposes campaign] --> R[Admin review]
+    R -->|Approved| P[Public campaign]
+    R -->|Rejected with reason| E[User edits and resubmits]
+    P --> D[Donor uploads payment proof]
+    D --> V[Admin verifies donation]
+    V --> T[Verified total recalculated]
+    P --> A[Volunteer application]
+    A --> M[Admin accepts or rejects]
 ```
 
-**Alur sebuah request**
+### Visitor
 
-```
-route  →  rateLimit  →  auth  →  role  →  multer  →  validate(zod)  →  controller  →  model  →  Prisma
-                                                                            ↓
-                                                              errorHandler terpusat
-```
+- Browse, search, and filter approved campaigns
+- View verified fundraising progress and public donor information
+- Donate as a guest with payment proof
 
-Controller tidak memakai `try/catch`. Handler async dibungkus `asyncHandler`, dan seluruh error bermuara di satu error handler yang memetakan `AppError`, `ZodError`, error multer, dan kode error Prisma ke status HTTP yang tepat.
+### Registered user
 
-### Keputusan desain
+- Submit and manage fundraising proposals
+- Edit rejected proposals and return them to the review queue
+- Track donation and volunteer application history
+- Receive in-app status notifications
 
-**Nominal uang memakai `Decimal(15,2)`, bukan `Float`.** Rupiah tidak bisa direpresentasikan tepat sebagai biner floating point.
+### Administrator
 
-**`current_donation` tidak pernah di-increment.** Nilainya selalu dihitung ulang dari `SUM(amount) WHERE status = 'success'` di dalam transaksi yang sama saat status donasi berubah — jadi total tetap benar walau status diubah bolak-balik.
+- Review campaigns and provide mandatory rejection reasons
+- Inspect payment proof and verify donations with an audit trail
+- Review volunteer applications
+- View dashboard statistics for pending and verified funds
 
-**Semua status memakai enum PostgreSQL.** Sebelumnya kolom bertipe `String` bebas dan nilainya divalidasi manual di beberapa tempat, yang sempat menghasilkan dua ejaan untuk arti yang sama.
+## Technology
 
-**Kampanye yang sudah disetujui dikunci dari perubahan oleh pemiliknya.** Donatur menyumbang berdasarkan judul, target, dan cerita yang mereka baca; mengubahnya setelah dana masuk adalah bait-and-switch. Hanya admin yang bisa mengoreksi.
+| Area           | Technology                                                            |
+| -------------- | --------------------------------------------------------------------- |
+| Frontend       | React 18, Vite 5, React Router 7, CSS Modules                         |
+| Backend        | Node.js 20, Express 4                                                 |
+| Data           | PostgreSQL, Prisma ORM, versioned migrations                          |
+| Authentication | JWT (HS256), bcrypt                                                   |
+| Validation     | Zod middleware                                                        |
+| Security       | Helmet, CORS allowlist, rate limiting, hardened image processing      |
+| Testing        | Vitest, Supertest, Node.js test runner, PostgreSQL integration script |
+| Automation     | ESLint, Prettier, GitHub Actions                                      |
 
-## Keamanan
+The interface uses no component library; its components and responsive styling were built specifically for this project.
 
-Ringkasan kontrol yang berjalan di aplikasi ini.
+## Architecture
 
-### Autentikasi & otorisasi
-
-- Password di-hash dengan bcrypt cost 12; kolom `password` tidak pernah masuk ke `SELECT` apa pun yang dikirim ke client.
-- `role` **tidak pernah** dibaca dari request. Skema Zod pada endpoint registrasi membuang field tersebut, sehingga `POST /api/auth/register {"role":"admin"}` tetap menghasilkan user biasa.
-- Setiap endpoint admin dilindungi `authMiddleware` + `roleMiddleware('admin')` di level router.
-- Hanya ada **satu** jalur untuk mengubah status donasi (`PATCH /api/admin/donations/:id/status`) dan status relawan. Endpoint duplikat yang hanya meminta login biasa sudah dihapus.
-- Kepemilikan project diperiksa di controller — pemilik boleh mengelola miliknya sendiri, orang lain 403.
-- Login memakai hash pembanding untuk email yang tidak terdaftar, agar selisih waktu respons tidak bisa dipakai menebak email mana yang punya akun.
-- Endpoint login dan register dibatasi 10 percobaan gagal per 15 menit per IP.
-
-### Data pribadi
-
-- Endpoint publik daftar donatur hanya mengembalikan nama tampilan, nominal, pesan, dan tanggal. Email, nomor WhatsApp, dan nama file bukti transfer tidak pernah ikut — pembatasan dilakukan lewat `select` eksplisit di lapisan model, bukan penyaringan setelah query.
-- Daftar relawan publik hanya berisi nama, status, dan tanggal. Nomor telepon dan alasan pendaftaran hanya terlihat oleh admin.
-- Bukti transfer memuat data perbankan, jadi berada di balik endpoint ber-autentikasi yang hanya melayani admin dan pemilik donasi.
-
-### Upload file
-
-- Ekstensi file ditentukan dari **magic bytes** isi file, bukan dari `originalname` atau `Content-Type` kiriman client. Mengunggah `evil.html` dengan header `image/png` akan ditolak, bukan tersimpan sebagai `.html`.
-- **Isi file tidak pernah ditulis apa adanya.** Setelah magic bytes lolos, gambar di-decode lalu di-encode ulang lewat sharp. Magic bytes hanya membuktikan belasan byte pertama — sisa file masih bisa berisi apa saja. Dengan encode ulang, yang tersimpan tinggal piksel hasil decode:
-  - Metadata EXIF lenyap, **termasuk koordinat GPS** yang menempel di foto dari ponsel. Tanpa ini, bukti transfer bisa membocorkan lokasi rumah donatur ke siapa pun yang berhak membukanya.
-  - File polyglot — satu berkas yang sah sebagai gambar sekaligus sebagai HTML atau skrip — kehilangan muatan tumpangannya.
-  - Orientasi EXIF diterapkan lebih dulu, jadi foto tidak berubah miring setelah metadatanya dibuang.
-- Nama file digenerate sendiri sebagai UUID v4 dan divalidasi ulang dengan pola ketat sebelum dipakai menyusun path — menutup path traversal.
-- File dilayani lewat route aplikasi, bukan `express.static`, dengan `X-Content-Type-Options: nosniff` dan `Content-Security-Policy: sandbox`.
-- Batas ukuran 2MB, satu file per request.
-
-### Konfigurasi & respons
-
-- Aplikasi **menolak boot** bila `JWT_SECRET` tidak ada atau kurang dari 32 karakter. Tidak ada nilai default yang bisa ditebak dari source code.
-- CORS memakai allowlist origin, bukan wildcard.
-- Respons 500 tidak pernah memuat pesan error asli, nama tabel Prisma, atau stack trace. Detail hanya masuk log server.
-- Semua input divalidasi dan di-coerce lewat Zod sebelum menyentuh controller.
-
-## Testing
-
-```bash
-cd backend && npm test
+```mermaid
+flowchart LR
+    B[React SPA] -->|JSON and multipart requests| API[Express API]
+    API --> MW[Authentication, RBAC, validation, rate limits]
+    MW --> C[Controllers and domain rules]
+    C --> M[Data-access models]
+    M --> P[Prisma ORM]
+    P --> DB[(PostgreSQL)]
+    C --> FS[Hardened local file storage]
 ```
 
-102 test, berjalan dalam ~2 detik, **tanpa memerlukan database**. Prisma client di-mock, karena yang diuji adalah aturan otorisasi, validasi, dan bentuk response — bukan Prisma. Efeknya suite bisa jalan di mesin mana pun dan di CI tanpa service Postgres.
+Backend responsibilities are separated into routes, middleware, validators, controllers, data-access models, and file services. The Express application is constructed independently from the server entry point so the same app can be exercised by tests.
 
-Cakupan yang disengaja:
+See [Architecture and engineering decisions](docs/ARCHITECTURE.md) for request flow, domain invariants, security boundaries, and testing strategy.
 
-| Berkas                 | Yang dikunci                                                                  |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| `auth.test.js`         | Field `role` diabaikan; password tidak bocor; pesan login seragam              |
-| `authorization.test.js` | Non-admin ditolak 403; verifikasi mencatat admin; total dana hanya dari success |
-| `privacy.test.js`      | Endpoint publik tidak membocorkan kontak; error internal tidak bocor           |
-| `fileStorage.test.js`  | Payload HTML ditolak; ekstensi dari magic bytes; path traversal ditolak        |
-| `files.test.js`        | Bukti transfer hanya untuk admin & pemilik                                     |
-| `donations.test.js`    | Project pending/lewat deadline ditolak; syarat donatur tamu                    |
-| `projects.test.js`     | Project pending disembunyikan; kepemilikan; kampanye approved terkunci         |
-| `volunteers.test.js`   | Duplikat jadi 409; validasi; kepemilikan notifikasi                            |
+## Quality evidence
 
-Migrasi Prisma diuji terpisah di CI pada PostgreSQL sungguhan, termasuk pemeriksaan drift antara riwayat migrasi dan `schema.prisma`.
+| Check                 | Coverage                                                        |
+| --------------------- | --------------------------------------------------------------- |
+| Backend tests         | 103 Vitest/Supertest tests without an external database         |
+| Frontend tests        | 7 dependency-free tests using the Node.js test runner           |
+| API integration       | 35 checks through the real API and a seeded PostgreSQL database |
+| Database verification | Full migration history, schema drift check, and seed execution  |
+| Static checks         | ESLint and Prettier for both applications                       |
+| Build verification    | Vite production build                                           |
 
-### Pemeriksaan ujung-ke-ujung
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs three independent jobs:
 
-```bash
-npm run seed        # data harus dalam keadaan bersih
-npm run test:e2e
-```
+1. Backend lint, formatting, and tests
+2. Frontend lint, formatting, tests, and production build
+3. Prisma migrations, drift detection, seed, and API integration checks on PostgreSQL 16
 
-`scripts/e2e-check.js` menembak API sungguhan di atas database sungguhan — 34 pemeriksaan yang menelusuri alur nyata: registrasi menolak `role: admin`, project pending disembunyikan dari publik, `current_donation` bertambah persis sebesar donasi yang diverifikasi, payload HTML ditolak saat upload, bukti transfer menolak akses orang lain, dan pemilik menerima notifikasi saat pengajuannya ditolak.
+### Important tested behavior
 
-Test unit membuktikan logikanya benar; skrip ini membuktikan sistemnya benar-benar terpasang.
+- Public registration cannot create an administrator.
+- Unauthorized and cross-user access is rejected.
+- Public donor and volunteer responses do not expose contact information.
+- Donation verification records the administrator and synchronizes the campaign total.
+- Concurrent verification uses a serializable transaction with conflict retry.
+- Invalid, disguised, oversized, and path-traversal upload attempts are rejected.
+- Internal errors do not leak stack traces or database details.
+- Progress percentages remain between 0 and 100 in the interface.
 
-## Menjalankan secara lokal
+## Run locally
 
-**Prasyarat:** Node.js 20+, PostgreSQL 14+
+### Prerequisites
+
+- Node.js 20 or newer
+- PostgreSQL 14 or newer
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Shapiere/Care-Connect.git
-cd careconnect
+cd Care-Connect
 ```
 
-**Backend**
+### 2. Start the backend
 
 ```bash
 cd backend
@@ -210,117 +130,100 @@ npm install
 cp .env.example .env
 ```
 
-Isi `.env`:
+Set at least these values in `backend/.env`:
 
 ```dotenv
 DATABASE_URL="postgresql://postgres:password@localhost:5432/careconnect"
-JWT_SECRET="<hasil dari: openssl rand -hex 32>"
+JWT_SECRET="<a-random-secret-with-at-least-32-characters>"
 CORS_ORIGINS=http://localhost:5173
 ```
 
+Then prepare the database and start the API:
+
 ```bash
-npx prisma migrate deploy   # buat skema
-npm run seed                # isi data demo
-npm run dev                 # http://localhost:5000
+npx prisma migrate deploy
+npm run seed
+npm run dev
 ```
 
-**Frontend** (terminal terpisah)
+The API runs at `http://localhost:5000`.
+
+### 3. Start the frontend
+
+In a second terminal:
 
 ```bash
 cd frontend
 npm install
 cp .env.example .env
-npm run dev                 # http://localhost:5173
+npm run dev
 ```
 
-Di dev, `VITE_API_URL` dibiarkan **kosong**: request memakai path relatif dan diteruskan ke backend lewat proxy Vite (`vite.config.js`). Seluruh lalu lintas dev jadi satu origin, sehingga CORS tidak ikut campur saat mengembangkan — kebijakan CORS tetap diuji di tempat yang benar-benar penting, yaitu produksi.
+Open `http://localhost:5173`. During local development, Vite proxies relative API requests to the backend.
 
-Di produksi, `VITE_API_URL` diisi **origin API saja**, tanpa `/api` dan tanpa slash di akhir. Seluruh path disusun di `src/lib/api.js`.
+### Demo accounts
 
-**Perintah yang tersedia**
+The seed command creates fictional data and these accounts:
 
-| Perintah              | Backend                        | Frontend                |
-| --------------------- | ------------------------------ | ----------------------- |
-| `npm run dev`         | nodemon                        | Vite dev server         |
-| `npm run lint`        | ESLint                         | ESLint                  |
-| `npm run format`      | Prettier                       | Prettier                |
-| `npm test`            | Vitest (102 test, tanpa DB)    | —                       |
-| `npm run test:e2e`    | 34 cek ke database sungguhan   | —                       |
-| `npm run build`       | —                              | build produksi          |
-| `npm run seed`        | isi ulang data demo            | —                       |
-| `npm run db:migrate`  | `prisma migrate dev`           | —                       |
-| `npm run db:studio`   | Prisma Studio                  | —                       |
+| Role  | Email                  | Password   |
+| ----- | ---------------------- | ---------- |
+| Admin | `admin@careconnect.id` | `admin123` |
+| User  | `budi@example.com`     | `user1234` |
+| User  | `siti@example.com`     | `user1234` |
 
-## Referensi API
+Public registration always creates a regular user. Administrator access exists only in seeded data.
 
-Base URL: `http://localhost:5000/api`. Semua response berbentuk `{ status, message, data }`.
+## Useful commands
 
-Endpoint daftar menerima `?page=` dan `?limit=` (default 20, maksimum 100) dan menambahkan `meta: { total, page, limit, totalPages }`. Batas ini bukan hiasan: tanpa itu satu request bisa dipakai menarik seluruh tabel sekaligus.
+Run commands from the corresponding `backend` or `frontend` directory.
 
-**Publik**
+| Command                | Backend                        | Frontend                |
+| ---------------------- | ------------------------------ | ----------------------- |
+| `npm run dev`          | Nodemon development server     | Vite development server |
+| `npm run lint`         | ESLint                         | ESLint                  |
+| `npm run format:check` | Prettier check                 | Prettier check          |
+| `npm test`             | 103 Vitest/Supertest tests     | 7 Node.js tests         |
+| `npm run test:e2e`     | 35 API/PostgreSQL checks       | -                       |
+| `npm run build`        | -                              | Production build        |
+| `npm run seed`         | Reset and seed demo data       | -                       |
+| `npm run db:migrate`   | Create a development migration | -                       |
+| `npm run db:studio`    | Open Prisma Studio             | -                       |
 
-| Method | Endpoint                             | Keterangan                                     |
-| ------ | ------------------------------------ | ---------------------------------------------- |
-| GET    | `/health`                            | Health check                                   |
-| GET    | `/stats`                             | Statistik agregat untuk landing page           |
-| POST   | `/auth/register`                     | Registrasi (field `role` diabaikan)            |
-| POST   | `/auth/login`                        | Login, mengembalikan JWT                       |
-| GET    | `/projects`                          | Daftar approved — `?search=&category=&page=`   |
-| GET    | `/projects/:id`                      | Detail (pending hanya untuk pemilik/admin)     |
-| GET    | `/donations/project?project_id=`     | Daftar donatur, tanpa data kontak              |
-| GET    | `/volunteers?project_id=`            | Daftar relawan, tanpa nomor HP/alasan          |
-| GET    | `/files/projects/:filename`          | Gambar project yang sudah approved             |
+## API overview
 
-**Butuh login**
+The API base URL is `http://localhost:5000/api`. Successful and error responses use a consistent `{ status, message, data }` structure. List endpoints support bounded pagination.
 
-| Method | Endpoint                       | Keterangan                                    |
-| ------ | ------------------------------ | --------------------------------------------- |
-| GET    | `/auth/profile`                | Profil sendiri                                |
-| GET    | `/projects/mine`               | Galang dana milik sendiri                     |
-| POST   | `/projects`                    | Ajukan galang dana (multipart)                |
-| PUT    | `/projects/:id`                | Ubah — pemilik atau admin                     |
-| DELETE | `/projects/:id`                | Hapus — ditolak bila sudah ada donasi valid   |
-| POST   | `/donations`                   | Kirim donasi (multipart, login opsional)      |
-| GET    | `/donations`                   | Riwayat donasi sendiri                        |
-| POST   | `/volunteers`                  | Daftar relawan                                |
-| GET    | `/volunteers/me`               | Pendaftaran relawan sendiri                   |
-| GET    | `/notifications`               | Daftar notifikasi + jumlah belum dibaca       |
-| GET    | `/notifications/unread-count`  | Hanya jumlah — dipakai badge navbar           |
-| PATCH  | `/notifications/:id/read`      | Tandai satu dibaca                            |
-| PATCH  | `/notifications/read-all`      | Tandai semua dibaca                           |
-| GET    | `/files/proofs/:filename`      | Bukti transfer — admin atau pemilik donasi    |
+| Scope           | Representative endpoints                                                            |
+| --------------- | ----------------------------------------------------------------------------------- |
+| Public          | health, statistics, authentication, approved projects, public donors and volunteers |
+| Authenticated   | profile, owned projects, donations, volunteer applications, notifications           |
+| Administrator   | dashboard statistics, campaign review, donation verification, volunteer review      |
+| Protected files | approved campaign images and authorization-controlled payment proofs                |
 
-**Admin**
+The route definitions in [`backend/src/routes`](backend/src/routes) are the source of truth for the complete API surface.
 
-| Method | Endpoint                        | Keterangan                                  |
-| ------ | ------------------------------- | ------------------------------------------- |
-| GET    | `/admin/stats`                  | Statistik dasbor                            |
-| GET    | `/admin/projects`               | Semua project — dipaginasi                  |
-| PUT    | `/admin/projects/:id/status`    | Tinjau — `rejected` wajib beralasan         |
-| DELETE | `/admin/projects/:id`           | Hapus project                               |
-| GET    | `/admin/donations`              | Dipaginasi + filter `?status=`              |
-| PATCH  | `/admin/donations/:id/status`   | Verifikasi + sinkronkan total dana          |
-| GET    | `/admin/volunteers`             | Semua pendaftar relawan — dipaginasi        |
-| PATCH  | `/admin/volunteers/:id/status`  | Terima / tolak relawan                      |
+## Security highlights
 
-## Deployment
+- Passwords are hashed with bcrypt and are never selected into client responses.
+- JWT configuration is validated at startup; short or missing secrets stop the server.
+- Role and ownership checks are enforced server-side at route and controller boundaries.
+- Authentication endpoints have stricter rate limits.
+- Zod validates and coerces request parameters before controller execution.
+- Public database queries use explicit field selection to prevent privacy regressions.
+- Uploaded images are validated from their bytes and re-encoded with Sharp, removing metadata and polyglot payloads.
+- Payment proof files require administrator or owner authorization.
+- Production error responses hide internal implementation details.
 
-Belum di-deploy. Rencana: Neon (PostgreSQL) + Railway atau Render (API) + Vercel (frontend).
+More detail and the rationale behind these choices are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Satu hal yang harus diselesaikan lebih dulu: **penyimpanan file**. Railway dan Render memakai disk ephemeral, jadi folder `uploads/` akan hilang setiap redeploy. `src/services/fileStorage.js` sengaja dibuat sebagai satu titik ubah untuk pindah ke object storage (Cloudinary atau Supabase Storage).
+## Portfolio scope and trade-offs
 
-Variabel environment yang wajib di produksi: `DATABASE_URL`, `JWT_SECRET` (≥32 karakter), `CORS_ORIGINS` (domain frontend), `NODE_ENV=production`.
+CareConnect demonstrates application engineering rather than operating a real financial platform. It intentionally uses manual bank-transfer verification and local file storage so the repository can be run without paid third-party services.
 
-## Rencana selanjutnya
+A real launch would additionally require regulated payment processing, object storage, email verification and account recovery, operational monitoring, backups, legal/privacy review, and a production deployment strategy. Those are documented boundaries, not claims made by this portfolio project.
 
-- [ ] Deploy dan sambungkan tautan demo
-- [ ] Pindahkan upload ke object storage
-- [ ] Integrasi payment gateway (Midtrans Snap sandbox) dengan verifikasi signature dan penanganan webhook yang idempoten, menggantikan verifikasi bukti transfer manual
-- [ ] Verifikasi email dan reset password
-- [ ] Ganti fetch-di-useEffect dengan TanStack Query (caching, retry, dedup request)
-- [ ] Paginasi pada tabel admin
-- [ ] Notifikasi real-time lewat SSE
+For authentic portfolio images, follow the [screenshot capture guide](docs/SCREENSHOTS.md). The guide uses only seeded data and avoids fabricating a deployed demo.
 
-## Catatan
+## Author
 
-Proyek pembelajaran. Seluruh galang dana, donasi, dan data yang ditampilkan bersifat demo — bukan penggalangan dana sungguhan.
+Designed and built independently by [Shapiere Januar Rafiansyah](https://github.com/Shapiere).
