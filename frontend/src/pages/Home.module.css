@@ -887,3 +887,287 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* === Portfolio landing-page polish === */
+.page {
+  padding-top: 0;
+  background: var(--color-bg);
+}
+
+.hero {
+  padding: 128px 0 72px;
+  background:
+    radial-gradient(circle at 78% 20%, rgba(19, 138, 112, 0.11), transparent 22rem),
+    radial-gradient(circle at 15% 50%, rgba(238, 122, 45, 0.055), transparent 24rem),
+    linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
+  border-bottom: 1px solid rgba(223, 233, 229, 0.75);
+}
+
+.heroInner {
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  gap: clamp(48px, 6vw, 88px);
+}
+
+.heroContent {
+  gap: 22px;
+}
+
+.heroBadge {
+  padding: 7px 14px 7px 9px;
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(19, 138, 112, 0.2);
+  box-shadow: 0 8px 24px rgba(19, 138, 112, 0.08);
+}
+
+.heroTitle {
+  max-width: 720px;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 5vw, 4.35rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--color-text);
+}
+
+.heroHighlight {
+  color: var(--color-primary);
+  font-style: italic;
+}
+
+.heroDesc {
+  max-width: 560px;
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--color-text-soft);
+}
+
+.heroActions {
+  gap: 10px;
+}
+
+.heroTrust {
+  max-width: 610px;
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+
+.heroVisual {
+  min-height: 402px;
+  justify-content: flex-end;
+}
+
+.cardsStack {
+  max-width: 390px;
+  gap: 12px;
+}
+
+.heroCardFeatured {
+  border-radius: 24px;
+  border-color: rgba(200, 217, 211, 0.9);
+  box-shadow: 0 28px 70px rgba(20, 35, 31, 0.16);
+  animation: none;
+}
+
+.heroCardBody {
+  gap: 11px;
+  padding: 17px 18px 19px;
+}
+
+.heroCardTitle {
+  font-size: 1rem;
+}
+
+.heroCardMini {
+  padding: 13px 15px;
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(20, 35, 31, 0.07);
+}
+
+.heroCardMini:nth-child(2) {
+  margin-left: 14px;
+}
+
+.heroCardMini:nth-child(3) {
+  margin-left: 28px;
+}
+
+.impactStrip {
+  padding: 30px 0;
+  background: #eef7f4;
+  border-block-color: rgba(200, 217, 211, 0.8);
+}
+
+.impactGrid {
+  gap: 14px;
+}
+
+.impactCard {
+  align-items: flex-start;
+  text-align: left;
+  gap: 5px;
+  min-height: 136px;
+  padding: 22px;
+  border-radius: 17px;
+  border-color: rgba(200, 217, 211, 0.82);
+  box-shadow: var(--shadow-xs);
+}
+
+.impactIcon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 5px;
+}
+
+.impactValue {
+  font-family: var(--font);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.impactLabel {
+  font-size: 0.78rem;
+}
+
+.projects {
+  padding: 96px 0 104px;
+  background: #ffffff;
+}
+
+.sectionHeaderDark {
+  margin-bottom: 48px;
+}
+
+.eyebrowDark,
+.ctaEyebrow {
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  color: var(--color-primary);
+}
+
+.sectionTitleDark {
+  max-width: 820px;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2.45rem, 4vw, 3.65rem);
+  color: var(--color-text);
+}
+
+.sectionSubtitleDark {
+  color: var(--color-text-soft);
+}
+
+.projectsGrid {
+  gap: 24px;
+}
+
+.cta {
+  padding: 92px 0;
+  background:
+    radial-gradient(circle at 50% 110%, rgba(19, 138, 112, 0.12), transparent 28rem),
+    linear-gradient(135deg, #eef9f5, #f9fcfb 60%, #fff6ef);
+  border-color: var(--color-border);
+}
+
+.ctaInner {
+  max-width: 680px;
+  gap: 14px;
+}
+
+.ctaTitle {
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5vw, 4rem);
+  color: var(--color-text);
+}
+
+.ctaDesc {
+  color: var(--color-text-soft);
+}
+
+.ctaBtnWhite,
+.ctaBtnGhost {
+  padding: 13px 24px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.ctaBtnWhite:hover,
+.ctaBtnGhost:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 112px 0 64px;
+  }
+
+  .heroInner {
+    gap: 30px;
+  }
+
+  .heroTitle {
+    max-width: 680px;
+  }
+
+  .heroTrust {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 98px 0 54px;
+  }
+
+  .heroContent {
+    gap: 18px;
+  }
+
+  .heroTitle {
+    font-size: clamp(2.45rem, 12vw, 3.25rem);
+  }
+
+  .heroDesc {
+    font-size: 0.95rem;
+  }
+
+  .heroActions {
+    width: 100%;
+  }
+
+  .heroActions > * {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .heroTrust {
+    font-size: 0.74rem;
+  }
+
+  .impactStrip {
+    padding: 18px 0;
+  }
+
+  .impactGrid {
+    gap: 10px;
+  }
+
+  .impactCard {
+    min-height: 124px;
+    padding: 17px;
+  }
+
+  .projects {
+    padding: 72px 0 80px;
+  }
+
+  .sectionHeaderDark {
+    margin-bottom: 34px;
+  }
+}

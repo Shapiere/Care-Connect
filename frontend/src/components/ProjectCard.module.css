@@ -313,3 +313,94 @@
   pointer-events: none;
   z-index: 10;
 }
+
+/* === Portfolio campaign-card polish === */
+.card {
+  font-family: var(--font);
+  border-radius: 20px;
+  border-color: var(--color-border);
+  box-shadow: 0 8px 24px rgba(20, 35, 31, 0.06);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(19, 138, 112, 0.26);
+  box-shadow: 0 20px 44px rgba(20, 35, 31, 0.11);
+}
+
+.imageWrapper {
+  aspect-ratio: 16 / 9.5;
+}
+
+.categoryBadge,
+.deadlineBadge {
+  top: 13px;
+  padding: 5px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.categoryBadge {
+  left: 13px;
+}
+
+.deadlineBadge {
+  right: 13px;
+}
+
+.body {
+  padding: 19px 19px 15px;
+  gap: 9px;
+}
+
+.title {
+  min-height: 2.9em;
+  font-size: 1.03rem;
+  color: var(--color-text);
+}
+
+.titleLink:hover {
+  color: var(--color-primary-dark);
+}
+
+.description {
+  min-height: 3em;
+  color: var(--color-text-muted);
+}
+
+.progressWrapper {
+  padding-top: 17px;
+}
+
+.progressCollectedAmount {
+  font-size: 1.08rem;
+  color: var(--color-primary-dark);
+}
+
+.progressBar {
+  height: 7px;
+  background: var(--color-surface-muted);
+}
+
+.progressFill {
+  background: linear-gradient(90deg, var(--color-primary), #25a484);
+}
+
+.footer {
+  padding: 0 19px 19px;
+}
+
+.btnDonasi {
+  min-height: 44px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  font-family: var(--font);
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(19, 138, 112, 0.17);
+}
+
+.btnDonasi:hover {
+  background: var(--color-primary-dark);
+}

@@ -143,3 +143,107 @@
   line-height: 1.6;
   opacity: 0.65;
 }
+
+/* === Portfolio footer polish === */
+.footer {
+  padding: 70px 0 30px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(49, 181, 145, 0.17), transparent 26rem),
+    linear-gradient(145deg, #063d32 0%, #102a26 52%, #142926 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.footerContainer {
+  width: min(100% - 48px, var(--container));
+  max-width: none;
+  padding: 0;
+}
+
+.footerMain {
+  gap: 56px;
+}
+
+.footerBrand {
+  max-width: 430px;
+}
+
+.brandGroup {
+  gap: 12px;
+}
+
+.logoMark {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.eyebrow {
+  color: #8ee1c7;
+  opacity: 0.92;
+}
+
+.footerLogoText {
+  margin: 2px 0 5px;
+  font-size: 2.65rem;
+}
+
+.footerTagline {
+  margin-bottom: 12px;
+  color: #ecf8f4;
+}
+
+.footerSubTagline {
+  max-width: 410px;
+  color: rgba(236, 248, 244, 0.72);
+}
+
+.footerLinks {
+  gap: clamp(36px, 5vw, 72px);
+  margin-top: 12px;
+}
+
+.footerCol {
+  gap: 12px;
+}
+
+.footerColTitle {
+  margin-bottom: 4px;
+  color: #8ee1c7;
+}
+
+.footerCol a {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.footerCol a:hover {
+  color: #fff;
+  opacity: 1;
+}
+
+.footerNote {
+  margin-top: 52px;
+  padding-top: 22px;
+  color: rgba(255, 255, 255, 0.62);
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding: 54px 0 26px;
+  }
+
+  .footerContainer {
+    width: min(100% - 32px, var(--container));
+  }
+
+  .footerLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footerNote {
+    margin-top: 36px;
+  }
+}

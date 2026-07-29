@@ -563,3 +563,177 @@
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* === Admin workspace polish === */
+.page {
+  background: var(--color-bg);
+}
+
+.tabs {
+  gap: 6px;
+  margin: 34px 0 26px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--color-border-strong);
+  border-radius: 15px;
+  box-shadow: var(--shadow-xs);
+}
+
+.tab {
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-weight: 650;
+}
+
+.tabActive {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  box-shadow: 0 7px 16px rgba(19, 138, 112, 0.18);
+}
+
+.tabContent {
+  padding-bottom: 84px;
+}
+
+.statsGrid {
+  gap: 14px;
+}
+
+.statCard {
+  padding: 22px;
+  gap: 10px;
+  border-color: var(--color-border);
+  border-radius: 17px;
+  box-shadow: var(--shadow-xs);
+}
+
+.statCard:hover {
+  border-color: rgba(19, 138, 112, 0.24);
+  box-shadow: var(--shadow-sm);
+}
+
+.statIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.statValue {
+  color: var(--color-text);
+  font-weight: 750;
+}
+
+.statLabel {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.tableToolbar {
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+}
+
+.statusSelect {
+  min-height: 36px;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-xs);
+}
+
+.tableWrap {
+  border-color: var(--color-border);
+  border-radius: 17px;
+  box-shadow: var(--shadow-sm);
+}
+
+.table th {
+  padding: 14px 16px;
+  background: #f1f7f5;
+  color: var(--color-text-soft);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+}
+
+.table td {
+  padding: 14px 16px;
+  border-bottom-color: #e9efed;
+}
+
+.table tr:hover td {
+  background: #f8fbfa;
+}
+
+.badge {
+  padding: 5px 10px;
+  font-size: 0.7rem;
+}
+
+.btnDanger,
+.btnSuccess,
+.btnSecondary {
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: var(--radius-xs);
+  font-weight: 650;
+}
+
+.proofLink {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.modalOverlay {
+  background: rgba(7, 24, 19, 0.62);
+  backdrop-filter: blur(5px);
+}
+
+.modalBox {
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(7, 24, 19, 0.24);
+}
+
+.modalTitle {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 400;
+}
+
+.modalTextarea {
+  min-height: 120px;
+  border-width: 1px;
+  border-color: var(--color-border-strong);
+}
+
+.modalTextarea:focus {
+  box-shadow: var(--shadow-glow);
+}
+
+.pagination {
+  margin-top: 28px;
+}
+
+.pageBtn {
+  min-height: 40px;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-weight: 650;
+}
+
+@media (max-width: 640px) {
+  .tabs {
+    width: 100%;
+  }
+
+  .tab {
+    padding-inline: 14px;
+  }
+
+  .modalBox {
+    padding: 22px;
+  }
+}

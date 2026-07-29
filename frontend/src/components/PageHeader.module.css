@@ -175,3 +175,63 @@
     font-size: clamp(1.5rem, 5vw, 2rem);
   }
 }
+
+/* === Shared internal-page header polish === */
+.heroStrip {
+  padding: 130px 0 58px;
+  background:
+    radial-gradient(circle at 78% 20%, rgba(19, 138, 112, 0.12), transparent 20rem),
+    linear-gradient(135deg, #f2fbf8 0%, #edf8f4 48%, #f6fbfa 100%);
+  border-bottom-color: var(--color-border);
+}
+
+.inner {
+  gap: 48px;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.17em;
+}
+
+.title {
+  max-width: 760px;
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4vw, 3.55rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.accentBar {
+  width: 52px;
+  height: 3px;
+  margin-bottom: 13px;
+}
+
+.subtitle {
+  max-width: 670px;
+  color: var(--color-text-soft);
+}
+
+.iconBubble {
+  width: 104px;
+  height: 104px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(19, 138, 112, 0.18);
+  box-shadow: inset 0 0 0 8px rgba(19, 138, 112, 0.045);
+}
+
+@media (max-width: 640px) {
+  .heroStrip {
+    padding: 104px 0 42px;
+  }
+
+  .title {
+    font-size: clamp(2rem, 10vw, 2.65rem);
+  }
+}

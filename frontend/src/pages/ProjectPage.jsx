@@ -1,7 +1,8 @@
-import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { HeartIcon, MagnifyingGlassIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CreateCharityModal from '../components/CreateCharityModal';
+import PageHeader from '../components/PageHeader';
 import ProjectCard from '../components/ProjectCard';
 import { SkeletonGroup, SkeletonProjectCard } from '../components/Skeleton';
 import { useAuth } from '../hooks/useAuth';
@@ -76,7 +77,14 @@ export default function ProjectsPage() {
 
   return (
     <div className={styles.page}>
-      <div className="container">
+      <PageHeader
+        eyebrow="Charity terverifikasi"
+        title="Temukan aksi yang ingin kamu dukung"
+        subtitle="Jelajahi penggalangan dana yang telah ditinjau dan pilih kontribusi yang paling berarti bagimu."
+        icon={<HeartIcon />}
+      />
+
+      <div className={`container ${styles.content}`}>
         <div className={styles.controls}>
           <div className={styles.searchWrapper}>
             <div className={styles.searchIconBox}>
