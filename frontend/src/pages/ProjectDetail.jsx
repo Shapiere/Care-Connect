@@ -122,11 +122,24 @@ export default function ProjectDetail() {
 
   if (error) {
     return (
-      <div className={styles.error}>
+      <div className={styles.error} role="alert">
         <p>{error}</p>
-        <Link to="/projects" className="btn btn-outline" style={{ marginTop: 16 }}>
-          Lihat charity lain
-        </Link>
+        <div className={styles.errorActions}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setLoading(true);
+              setError('');
+              load();
+            }}
+          >
+            Coba lagi
+          </button>
+          <Link to="/projects" className="btn btn-outline">
+            Lihat charity lain
+          </Link>
+        </div>
       </div>
     );
   }
@@ -149,7 +162,7 @@ export default function ProjectDetail() {
     <div className={styles.page}>
       {imageUrl && (
         <div className={styles.heroWrap}>
-          <img src={imageUrl} alt="" className={styles.heroImg} />
+          <img src={imageUrl} alt={`Foto charity ${project.title}`} className={styles.heroImg} />
         </div>
       )}
 
@@ -182,6 +195,7 @@ export default function ProjectDetail() {
             aria-valuenow={percent}
             aria-valuemin={0}
             aria-valuemax={100}
+            aria-label={`Progres donasi ${project.title}`}
           >
             <div className={styles.progressFill} style={{ width: `${percent}%` }} />
           </div>

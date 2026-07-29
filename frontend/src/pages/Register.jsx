@@ -93,13 +93,17 @@ function Register() {
           <p className={styles.authSubtitle}>Bergabung dan mulai berbagi kebaikan</p>
         </div>
 
-        <form className={styles.authForm} onSubmit={handleSubmit} noValidate>
+        <form className={styles.authForm} onSubmit={handleSubmit} noValidate aria-busy={loading}>
           {errors.global && (
             <div className={styles.alertError} role="alert">
               {errors.global}
             </div>
           )}
-          {success && <div className={styles.alertSuccess}>{success}</div>}
+          {success && (
+            <div className={styles.alertSuccess} role="status">
+              {success}
+            </div>
+          )}
 
           <div className={styles.formGroup}>
             <label className={styles.formLabel} htmlFor="name">
@@ -114,8 +118,15 @@ function Register() {
               value={form.name}
               onChange={handleChange}
               autoComplete="name"
+              required
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? 'register-name-error' : undefined}
             />
-            {errors.name && <span className={styles.fieldError}>{errors.name}</span>}
+            {errors.name && (
+              <span id="register-name-error" className={styles.fieldError}>
+                {errors.name}
+              </span>
+            )}
           </div>
 
           <div className={styles.formGroup}>
@@ -131,8 +142,15 @@ function Register() {
               value={form.email}
               onChange={handleChange}
               autoComplete="email"
+              required
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'register-email-error' : undefined}
             />
-            {errors.email && <span className={styles.fieldError}>{errors.email}</span>}
+            {errors.email && (
+              <span id="register-email-error" className={styles.fieldError}>
+                {errors.email}
+              </span>
+            )}
           </div>
 
           <div className={styles.formGroup}>
@@ -148,6 +166,9 @@ function Register() {
               value={form.password}
               onChange={handleChange}
               autoComplete="new-password"
+              required
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'register-password-error' : undefined}
             />
             {form.password && (
               <div className={styles.passwordStrength}>
@@ -162,7 +183,11 @@ function Register() {
                 </span>
               </div>
             )}
-            {errors.password && <span className={styles.fieldError}>{errors.password}</span>}
+            {errors.password && (
+              <span id="register-password-error" className={styles.fieldError}>
+                {errors.password}
+              </span>
+            )}
           </div>
 
           <div className={styles.formGroup}>
@@ -178,8 +203,15 @@ function Register() {
               value={form.confirmPassword}
               onChange={handleChange}
               autoComplete="new-password"
+              required
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? 'register-confirm-password-error' : undefined}
             />
-            {errors.confirmPassword && <span className={styles.fieldError}>{errors.confirmPassword}</span>}
+            {errors.confirmPassword && (
+              <span id="register-confirm-password-error" className={styles.fieldError}>
+                {errors.confirmPassword}
+              </span>
+            )}
           </div>
 
           {/*

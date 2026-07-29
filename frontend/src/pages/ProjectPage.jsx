@@ -96,10 +96,11 @@ export default function ProjectsPage() {
           </button>
         </div>
 
-        <div className={styles.filterChips}>
+        <div className={styles.filterChips} role="group" aria-label="Filter kategori charity">
           <button
             type="button"
             className={`${styles.chip} ${category === '' ? styles.chipActive : ''}`}
+            aria-pressed={category === ''}
             onClick={() => {
               setCategory('');
               setPage(1);
@@ -112,6 +113,7 @@ export default function ProjectsPage() {
               key={c.value}
               type="button"
               className={`${styles.chip} ${category === c.value ? styles.chipActive : ''}`}
+              aria-pressed={category === c.value}
               onClick={() => {
                 setCategory(c.value);
                 setPage(1);
@@ -137,15 +139,32 @@ export default function ProjectsPage() {
         )}
         {error && (
           <div className={styles.errorState} role="alert">
-            {error}
+            <p>{error}</p>
+            <button type="button" className="btn btn-outline" onClick={() => fetchProjects()}>
+              Coba lagi
+            </button>
           </div>
         )}
 
         {!loading && !error && projects.length === 0 && (
           <div className={styles.emptyState}>
-            {debouncedSearch || category
-              ? 'Tidak ada charity yang cocok dengan filter ini.'
-              : 'Belum ada charity yang tayang.'}
+            <p>
+              {debouncedSearch || category
+                ? 'Tidak ada charity yang cocok dengan filter ini.'
+                : 'Belum ada charity yang tayang.'}
+            </p>
+            {(debouncedSearch || category) && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  setSearch('');
+                  setCategory('');
+                }}
+              >
+                Hapus filter
+              </button>
+            )}
           </div>
         )}
 

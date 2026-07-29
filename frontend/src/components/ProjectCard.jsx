@@ -10,7 +10,7 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { projectImageUrl } from '../lib/api';
 import { categoryLabel, categoryStyle } from '../lib/categories';
@@ -64,6 +64,7 @@ export function CategoryImageFallback({ category, label }) {
  */
 function ProjectCard({ project }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -80,7 +81,7 @@ function ProjectCard({ project }) {
 
   const handleDonate = () => {
     if (!user) {
-      window.location.href = `/login?redirect=${encodeURIComponent(`/projects/${id}`)}`;
+      navigate(`/login?redirect=${encodeURIComponent(`/projects/${id}`)}`);
       return;
     }
     setShowModal(true);

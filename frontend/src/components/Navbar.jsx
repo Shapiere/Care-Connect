@@ -65,7 +65,8 @@ function Navbar() {
 
   const linkTarget = (link) =>
     link.requiresAuth && !user ? `/login?redirect=${encodeURIComponent(link.to)}` : link.to;
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) =>
+    path === '/' ? location.pathname === path : location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <div className={styles.navbarOuter}>
@@ -78,12 +79,17 @@ function Navbar() {
           </span>
         </Link>
 
-        <nav className={`${styles.navbarLinks} ${menuOpen ? styles.navbarLinksOpen : ''}`}>
+        <nav
+          id="primary-navigation"
+          className={`${styles.navbarLinks} ${menuOpen ? styles.navbarLinksOpen : ''}`}
+          aria-label="Navigasi utama"
+        >
           {NAV_LINKS.map((link) => (
             <Link
               key={link.to}
               to={linkTarget(link)}
               className={`${styles.navLink} ${isActive(link.to) ? styles.navLinkActive : ''}`}
+              aria-current={isActive(link.to) ? 'page' : undefined}
             >
               {link.label}
             </Link>
@@ -93,13 +99,18 @@ function Navbar() {
             <Link
               to="/galang-dana-saya"
               className={`${styles.navLink} ${isActive('/galang-dana-saya') ? styles.navLinkActive : ''}`}
+              aria-current={isActive('/galang-dana-saya') ? 'page' : undefined}
             >
               Galang Dana Saya
             </Link>
           )}
 
           {user?.role === 'admin' && (
-            <Link to="/admin" className={`${styles.navLink} ${isActive('/admin') ? styles.navLinkActive : ''}`}>
+            <Link
+              to="/admin"
+              className={`${styles.navLink} ${isActive('/admin') ? styles.navLinkActive : ''}`}
+              aria-current={isActive('/admin') ? 'page' : undefined}
+            >
               Admin
             </Link>
           )}
@@ -141,6 +152,7 @@ function Navbar() {
                   onClick={() => setShowNotifications((open) => !open)}
                   aria-label={unreadCount > 0 ? `Notifikasi (${unreadCount} belum dibaca)` : 'Notifikasi'}
                   aria-expanded={showNotifications}
+                  aria-controls="notification-panel"
                 >
                   <svg
                     width="20"
@@ -187,8 +199,9 @@ function Navbar() {
           type="button"
           className={styles.hamburger}
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label="Buka menu"
+          aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
         >
           <span />
           <span />

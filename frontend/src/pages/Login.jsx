@@ -72,9 +72,17 @@ function Login() {
           <p className={styles.authSubtitle}>Masuk ke akun CareConnect kamu</p>
         </div>
 
-        <form className={styles.authForm} onSubmit={handleSubmit} noValidate>
-          {globalError && <div className={styles.alertError}>{globalError}</div>}
-          {success && <div className={styles.alertSuccess}>{success}</div>}
+        <form className={styles.authForm} onSubmit={handleSubmit} noValidate aria-busy={loading}>
+          {globalError && (
+            <div className={styles.alertError} role="alert">
+              {globalError}
+            </div>
+          )}
+          {success && (
+            <div className={styles.alertSuccess} role="status">
+              {success}
+            </div>
+          )}
 
           <div className={styles.formGroup}>
             <label className={styles.formLabel} htmlFor="email">
@@ -89,8 +97,15 @@ function Login() {
               value={form.email}
               onChange={handleChange}
               autoComplete="email"
+              required
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
             />
-            {errors.email && <span className={styles.fieldError}>{errors.email}</span>}
+            {errors.email && (
+              <span id="login-email-error" className={styles.fieldError}>
+                {errors.email}
+              </span>
+            )}
           </div>
 
           <div className={styles.formGroup}>
@@ -106,8 +121,15 @@ function Login() {
               value={form.password}
               onChange={handleChange}
               autoComplete="current-password"
+              required
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'login-password-error' : undefined}
             />
-            {errors.password && <span className={styles.fieldError}>{errors.password}</span>}
+            {errors.password && (
+              <span id="login-password-error" className={styles.fieldError}>
+                {errors.password}
+              </span>
+            )}
           </div>
 
           <button type="submit" className={`btn btn-primary ${styles.btnFull}`} disabled={loading}>

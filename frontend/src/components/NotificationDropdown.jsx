@@ -70,7 +70,7 @@ export default function NotificationDropdown({ onClose, onUnreadCountChange }) {
   const hasUnread = notifications.some((n) => !n.is_read);
 
   return (
-    <div className={styles.dropdown} ref={dropdownRef} role="dialog" aria-label="Notifikasi">
+    <div id="notification-panel" className={styles.dropdown} ref={dropdownRef} role="dialog" aria-label="Notifikasi">
       <div className={styles.header}>
         <span>Notifikasi</span>
         {hasUnread && (
