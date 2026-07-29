@@ -1,9 +1,15 @@
+import { Prisma } from '@prisma/client';
 import prisma from '../config/prisma.js';
 import { syncProjectFunds } from './Project.js';
+
+const MAX_SERIALIZATION_RETRIES = 3;
 
 export const createDonation = (data) => prisma.donation.create({ data });
 
 export const findDonationById = (id) => prisma.donation.findUnique({ where: { id } });
+
+/** Jumlah seluruh donasi, termasuk yang masih pending atau telah ditolak. */
+export const countDonationsByProject = (project_id) => prisma.donation.count({ where: { project_id } });
 
 export const listDonationsByUser = (user_id) =>
   prisma.donation.findMany({
@@ -77,21 +83,34 @@ export const listAllDonationsForAdmin = async ({ page = 1, limit = 20, status } 
  * Sebelumnya ada dua jalur terpisah untuk aksi ini dan hanya salah satunya yang
  * memperbarui `current_donation`, sehingga total dana bisa tidak konsisten.
  */
-export const setDonationStatus = async ({ id, status, verifiedById }) =>
-  prisma.$transaction(async (tx) => {
-    const donation = await tx.donation.update({
-      where: { id },
-      data: {
-        status,
-        verified_at: status === 'pending' ? null : new Date(),
-        verified_by_id: status === 'pending' ? null : verifiedById,
-      },
-    });
+export const setDonationStatus = async ({ id, status, verifiedById }) => {
+  for (let attempt = 0; attempt < MAX_SERIALIZATION_RETRIES; attempt += 1) {
+    try {
+      return await prisma.$transaction(
+        async (tx) => {
+          const donation = await tx.donation.update({
+            where: { id },
+            data: {
+              status,
+              verified_at: status === 'pending' ? null : new Date(),
+              verified_by_id: status === 'pending' ? null : verifiedById,
+            },
+          });
 
-    await syncProjectFunds(donation.project_id, tx);
+          await syncProjectFunds(donation.project_id, tx);
 
-    return donation;
-  });
+          return donation;
+        },
+        // Serializable transactions prevent stale aggregate writes. PostgreSQL
+        // reports a competing write as P2034, which is retried below.
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (error) {
+      const canRetry = error?.code === 'P2034' && attempt < MAX_SERIALIZATION_RETRIES - 1;
+      if (!canRetry) throw error;
+    }
+  }
+};
 
 export const aggregateDonationStats = async () => {
   const [total, successCount, pendingCount, funds] = await Promise.all([

@@ -1,4 +1,4 @@
-import prisma from '../config/prisma.js';
+import { countDonationsByProject } from '../models/Donation.js';
 import {
   createProject as createProjectRow,
   deleteProject as deleteProjectRow,
@@ -101,10 +101,10 @@ export const deleteProject = asyncHandler(async (req, res) => {
     throw forbidden('Kamu hanya bisa menghapus galang dana milikmu sendiri.');
   }
 
-  // Dana yang sudah masuk tidak boleh hilang jejaknya bersama project-nya.
-  const settled = await prisma.donation.count({ where: { project_id: project.id, status: 'success' } });
-  if (settled > 0) {
-    throw conflict('Project tidak bisa dihapus karena sudah menerima donasi terverifikasi.');
+  // Pending/failed donations still contain proof files and audit history.
+  const donationCount = await countDonationsByProject(project.id);
+  if (donationCount > 0) {
+    throw conflict('Project tidak bisa dihapus karena sudah memiliki riwayat donasi.');
   }
 
   await deleteProjectRow(project.id);

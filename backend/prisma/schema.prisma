@@ -133,7 +133,9 @@ model Donation {
 
   user        User?   @relation(fields: [user_id], references: [id], onDelete: SetNull)
   verified_by User?   @relation("DonationVerifier", fields: [verified_by_id], references: [id], onDelete: SetNull)
-  project     Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  // Rekam donasi adalah jejak finansial. Project tidak boleh dihapus bila
+  // masih memiliki donasi, bahkan jika route aplikasi keliru melewati guard.
+  project     Project @relation(fields: [project_id], references: [id], onDelete: Restrict)
 
   // Rekap dana per project selalu memfilter (project_id, status).
   @@index([project_id, status])

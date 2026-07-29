@@ -1,6 +1,7 @@
 import prisma from '../config/prisma.js';
 import {
   aggregateDonationStats,
+  countDonationsByProject,
   listAllDonationsForAdmin,
   findDonationById,
   setDonationStatus,
@@ -9,7 +10,7 @@ import { createNotification } from '../models/Notification.js';
 import { listAllProjectsForAdmin } from '../models/Project.js';
 import { countUsers } from '../models/User.js';
 import { findVolunteerById, listAllVolunteersForAdmin, setVolunteerStatus } from '../models/Volunteer.js';
-import { notFound } from '../utils/AppError.js';
+import { conflict, notFound } from '../utils/AppError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { formatRupiah } from '../utils/format.js';
 import { ok } from '../utils/response.js';
@@ -70,6 +71,13 @@ export const updateProjectStatus = asyncHandler(async (req, res) => {
 });
 
 export const deleteProject = asyncHandler(async (req, res) => {
+  // The database also uses ON DELETE RESTRICT to cover a donation created
+  // between this friendly validation and the delete query.
+  const donationCount = await countDonationsByProject(req.params.id);
+  if (donationCount > 0) {
+    throw conflict('Project tidak bisa dihapus karena sudah memiliki riwayat donasi.');
+  }
+
   await prisma.project.delete({ where: { id: req.params.id } }).catch((error) => {
     if (error.code === 'P2025') throw notFound('Project tidak ditemukan.');
     throw error;
