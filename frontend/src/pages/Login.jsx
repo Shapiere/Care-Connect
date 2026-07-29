@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Logo from '../components/Logo';
 import styles from './Auth.module.css';
 import { useAuth } from '../hooks/useAuth';
+import { safeInternalRedirect } from '../lib/routing';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -10,7 +11,7 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-  const redirect = new URLSearchParams(location.search).get('redirect') || '/';
+  const redirect = safeInternalRedirect(new URLSearchParams(location.search).get('redirect'));
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [globalError, setGlobalError] = useState('');

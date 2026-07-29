@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
 import { useAuth } from '../hooks/useAuth';
+import { safeInternalRedirect } from '../lib/routing';
 import styles from './Auth.module.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,7 +27,7 @@ function Register() {
   const navigate = useNavigate();
   const location = useLocation();
   const { register } = useAuth();
-  const redirect = new URLSearchParams(location.search).get('redirect') || '/';
+  const redirect = safeInternalRedirect(new URLSearchParams(location.search).get('redirect'));
 
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
