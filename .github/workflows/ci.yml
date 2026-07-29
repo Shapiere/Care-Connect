@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, format, test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      # Nilai dummy: test suite memakai Prisma client tiruan dan tidak
+      # menyentuh database sama sekali. Variabel ini hanya perlu ada agar
+      # validasi env (src/config/env.js) dan `prisma generate` lolos.
+      NODE_ENV: test
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/careconnect_ci
+      JWT_SECRET: ci-secret-yang-panjangnya-lebih-dari-32-karakter
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+
+  frontend:
+    name: Frontend (lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+
+  migrations:
+    name: Migrasi Prisma jalan di Postgres asli
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # Test unit memakai mock, jadi migrasi tidak pernah teruji di sana.
+    # Job ini menjalankannya pada Postgres sungguhan supaya SQL-nya terbukti valid.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: careconnect_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/careconnect_ci
+      JWT_SECRET: ci-secret-yang-panjangnya-lebih-dari-32-karakter
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      # Menjalankan seluruh riwayat migrasi dari database kosong.
+      - run: npx prisma migrate deploy
+
+      - run: npx prisma migrate status
+
+      # Pemeriksaan drift: apakah riwayat migrasi menghasilkan skema yang persis
+      # sama dengan schema.prisma? --exit-code membuat step ini gagal bila ada
+      # selisih, sehingga schema dan migrasi tidak bisa diam-diam berbeda.
+      - name: Verifikasi migrasi cocok dengan schema.prisma
+        run: |
+          psql "$DATABASE_URL" -c 'CREATE DATABASE careconnect_shadow;' || true
+          npx prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url "postgresql://ci:ci@localhost:5432/careconnect_shadow" \
+            --exit-code
+        env:
+          PGPASSWORD: ci
+
+      # Seed harus jalan di atas skema hasil migrasi, bukan asumsi.
+      - run: npm run seed

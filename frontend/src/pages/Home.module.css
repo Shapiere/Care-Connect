@@ -1,0 +1,889 @@
+/* =========================================
+   Home Page — Premium Redesign
+   ========================================= */
+
+.page {
+  overflow-x: hidden;
+  padding-top: 92px;
+}
+
+/* ===== HERO ===== */
+
+.hero {
+  position: relative;
+  background-color: #ffffff;
+  padding: 80px 0 100px;
+  overflow: hidden;
+}
+
+.heroBlob1 {
+  display: none;
+}
+
+.heroBlob2 {
+  display: none;
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+/* Tanpa satu pun project, kolom kanan hanya menyisakan lubang kosong. */
+.heroInnerSolo {
+  grid-template-columns: 1fr;
+}
+
+/* Hero Left */
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid rgba(26, 140, 110, 0.25);
+  border-radius: 99px;
+  padding: 6px 16px 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  width: fit-content;
+  box-shadow: 0 2px 12px rgba(26, 140, 110, 0.1);
+}
+
+.heroBadgeDot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+}
+
+.heroTitle {
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1a2332;
+  letter-spacing: -0.02em;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.heroLine {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .heroLine {
+    white-space: nowrap;
+  }
+}
+
+.heroHighlight {
+  color: var(--color-primary);
+}
+
+.heroDesc {
+  font-size: 1.05rem;
+  color: var(--color-text-muted);
+  line-height: 1.78;
+  max-width: 460px;
+}
+
+.heroActions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.heroTrust {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  flex-wrap: wrap;
+  margin-top: -4px;
+}
+
+.trustIcon {
+  width: 15px;
+  height: 15px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.trustDot {
+  color: var(--color-border);
+  font-size: 0.6rem;
+}
+
+.btnIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Hero Right — Kartu Trending
+   Tumpukan absolut lama (offset 120px, kartu 260px) menyembunyikan 140px dari
+   tiap kartu di belakangnya, jadi judul apa pun yang lebih panjang dari mockup
+   pasti terpotong. Sekarang kartu mengalir ke bawah: panjang judul tidak lagi
+   menentukan keterbacaan, dan jumlah kartu 1–3 sama-sama rapi. */
+.heroVisual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 440px;
+}
+
+.cardsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.heroCardFeatured {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  animation: floatCard 7s ease-in-out infinite;
+}
+
+@keyframes floatCard {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.heroCardImg {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e0f2f1, #e8eaf6);
+}
+
+.heroCardImgEl {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroCardImgOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.28) 0%, transparent 55%);
+}
+
+.heroCardBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-accent-light);
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.trendingIcon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.heroCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+
+.heroCardTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  /* Klam 3 baris hanya sebagai rem pengaman; judul seed terpanjang muat 2 baris. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.heroCardProgressBar {
+  height: 6px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.heroCardProgressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), #0fa878);
+  border-radius: var(--radius-full);
+}
+
+.heroCardMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.75rem;
+}
+
+.heroCardCollected {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.heroCardPct {
+  color: var(--color-text-muted);
+}
+
+/* Kartu pendukung digeser bertingkat supaya kesan "tumpukan" tetap terasa,
+   tapi pergeserannya memakai margin sehingga lebarnya ikut menyusut, bukan
+   menutupi kartu lain. */
+.heroCardMini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.heroCardMini:nth-child(2) {
+  margin-left: 18px;
+}
+
+.heroCardMini:nth-child(3) {
+  margin-left: 36px;
+}
+
+.heroCardMini:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.heroCardRank {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.heroCardMiniBody {
+  flex: 1;
+  min-width: 0; /* tanpa ini judul panjang melebarkan baris, bukan membungkus */
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.heroCardMiniTitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.heroCardMiniPct {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCardFeatured {
+    animation: none;
+  }
+}
+
+/* ===== IMPACT STATS ===== */
+
+.impact {
+  padding: 56px 0;
+  background: linear-gradient(160deg, #f0fdf8 0%, #f8fafb 100%);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  content-visibility: auto;
+  contain-intrinsic-size: 0 240px;
+}
+
+/* ===== SHARED SECTION STYLES ===== */
+
+.sectionAccentBar {
+  width: 48px;
+  height: 4px;
+  background: linear-gradient(90deg, #059669, #0891b2);
+  border-radius: 99px;
+  margin: 12px auto 0;
+}
+
+.sectionAccentBarLeft {
+  width: 48px;
+  height: 4px;
+  background: linear-gradient(90deg, #059669, #0891b2);
+  border-radius: 99px;
+  margin: 10px 0 0;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.sectionTitle {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.sectionSubtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.sectionCenter {
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+/* ===== ABOUT/MISI SECTION ===== */
+
+.about {
+  padding: 100px 0;
+  background: white;
+  border-top: 1px solid var(--color-border);
+  content-visibility: auto;
+  contain-intrinsic-size: 0 500px;
+}
+
+.aboutCard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 2px solid var(--color-border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07);
+  transition: box-shadow 0.4s ease;
+  background: white;
+}
+
+.aboutCard:hover {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12);
+}
+
+.aboutImgWrap {
+  overflow: hidden;
+  min-height: 380px;
+}
+
+.aboutImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.aboutCard:hover .aboutImg {
+  transform: scale(1.05);
+}
+
+.aboutContent {
+  padding: 52px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.aboutTitle {
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.aboutDesc {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+.aboutChecklist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.aboutCheckItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.aboutCheckIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ===== PARTNER/MITRA SECTION ===== */
+
+.partner {
+  padding: 80px 0;
+  background: var(--color-bg);
+  content-visibility: auto;
+  contain-intrinsic-size: 0 440px;
+}
+
+.partnerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 48px;
+}
+
+.partnerCard {
+  background: white;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.partnerCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.1);
+  border-color: color-mix(in srgb, var(--partner-color, var(--color-primary)) 40%, transparent);
+}
+
+.partnerIconWrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--partner-color, var(--color-primary)) 10%, transparent);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.partnerCard:hover .partnerIconWrap {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+.partnerIcon {
+  width: 28px;
+  height: 28px;
+}
+
+.partnerName {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.35;
+}
+
+.partnerDesc {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+/* ===== PROJECTS SECTION ===== */
+
+.projects {
+  padding: 100px 0;
+  background: #ffffff;
+  content-visibility: auto;
+  contain-intrinsic-size: 0 800px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sectionHeaderDark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+.eyebrowDark {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  color: #888;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.sectionTitleDark {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  font-weight: 400;
+  color: #111827;
+  line-height: 1.1;
+  margin-bottom: 24px;
+  letter-spacing: -0.02em;
+}
+
+.italicHighlight {
+  font-style: italic;
+  color: var(--color-primary);
+}
+
+.sectionSubtitleDark {
+  font-size: 1.05rem;
+  color: #555555;
+  line-height: 1.6;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.projectsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 28px;
+}
+
+/* ===== CTA SECTION ===== */
+
+.cta {
+  position: relative;
+  padding: 100px 0;
+  background: #ffffff;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+}
+
+.ctaGlow {
+  position: absolute;
+  bottom: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(26, 140, 110, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ctaInner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.ctaEyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  color: #888;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.ctaTitle {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  font-weight: 400;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+
+.ctaDesc {
+  font-size: 1.05rem;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+.ctaActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctaBtnWhite {
+  padding: 14px 32px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.ctaBtnWhite:hover {
+  background: #15803d;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 rgba(22, 163, 74, 0.2);
+}
+
+.ctaBtnGhost {
+  padding: 14px 32px;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--color-primary);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.ctaBtnGhost:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 rgba(22, 163, 74, 0.2);
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 900px) {
+  .aboutCard {
+    grid-template-columns: 1fr;
+  }
+
+  .aboutImgWrap {
+    height: 260px;
+  }
+
+  .aboutContent {
+    padding: 36px 28px;
+  }
+
+  .partnerGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    text-align: center;
+  }
+
+  .heroContent {
+    align-items: center;
+  }
+
+  .heroVisual {
+    display: none;
+  }
+
+  .impactGrid {
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: 16px;
+  }
+
+  .impactCard {
+    border-right: 1px solid var(--color-border);
+  }
+
+  .impactCard:nth-child(2n) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 70px 0 60px;
+  }
+
+  .impactGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .impactCard {
+    padding: 20px 12px;
+  }
+
+  .impactValue {
+    font-size: 1.5rem;
+  }
+
+  .projectsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* === Strip dampak — angka diambil dari /api/stats, bukan hardcode === */
+.impactStrip {
+  padding: 48px 0;
+  background: var(--color-primary-light);
+  border-block: 1px solid var(--color-border);
+}
+
+.impactGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.impactCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 20px 12px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.impactIcon {
+  width: 28px;
+  height: 28px;
+}
+
+.impactValue {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.impactLabel {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.sectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+  justify-content: center;
+}
+
+.gridNote {
+  color: var(--color-text-muted);
+  padding: 24px 0;
+}
+
+.flash {
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: #f0fff4;
+  border: 1px solid #c6f6d5;
+  color: #276749;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .impactGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

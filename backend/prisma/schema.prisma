@@ -1,0 +1,182 @@
+// =====================================================
+// schema.prisma - Database CareConnect
+//
+// Catatan desain:
+//  - Semua kolom "status"/"role" memakai enum, bukan String bebas. Sebelumnya
+//    nilai divalidasi manual di 4 tempat berbeda dan sempat menghasilkan dua
+//    ejaan untuk arti yang sama ("approved" vs "accepted").
+//  - Nominal uang memakai Decimal(15,2), bukan Float, agar tidak ada galat
+//    pembulatan biner pada rupiah.
+//  - Index ditambahkan pada kolom yang dipakai memfilter di query daftar.
+// =====================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum ProjectStatus {
+  pending
+  approved
+  rejected
+}
+
+enum ProjectCategory {
+  PENDIDIKAN
+  KESEHATAN
+  LINGKUNGAN
+  BENCANA_ALAM
+  SOSIAL
+  PANTI_ASUHAN
+  INFRASTRUKTUR
+  LAINNYA
+}
+
+enum DonationStatus {
+  pending
+  success
+  failed
+}
+
+enum VolunteerStatus {
+  pending
+  accepted
+  rejected
+}
+
+enum NotificationType {
+  info
+  donation
+  volunteer
+  project
+}
+
+// =====================================================
+// users — akun donatur, penggalang dana, dan admin
+// =====================================================
+model User {
+  id         String   @id @default(uuid())
+  name       String
+  email      String   @unique
+  password   String
+  role       Role     @default(user)
+  created_at DateTime @default(now())
+
+  projects           Project[]      @relation("ProjectOwner")
+  donations          Donation[]
+  verified_donations Donation[]     @relation("DonationVerifier")
+  volunteers         Volunteer[]
+  notifications      Notification[]
+
+  @@map("users")
+}
+
+// =====================================================
+// projects — kampanye galang dana
+// =====================================================
+model Project {
+  id               String          @id @default(uuid())
+  title            String
+  description      String
+  category         ProjectCategory @default(LAINNYA)
+  image_url        String?
+  target_donation  Decimal         @db.Decimal(15, 2)
+  current_donation Decimal         @default(0) @db.Decimal(15, 2)
+  deadline         DateTime        @db.Date
+  owner_id         String
+  status           ProjectStatus   @default(pending)
+  rejection_reason String?
+  created_at       DateTime        @default(now())
+  updated_at       DateTime        @updatedAt
+
+  owner      User        @relation("ProjectOwner", fields: [owner_id], references: [id])
+  donations  Donation[]
+  volunteers Volunteer[]
+
+  // Daftar publik selalu memfilter status lalu mengurutkan created_at.
+  @@index([status, created_at])
+  @@index([owner_id])
+  @@map("projects")
+}
+
+// =====================================================
+// donations — transaksi donasi (user terdaftar maupun tamu)
+// =====================================================
+model Donation {
+  id          String         @id @default(uuid())
+  user_id     String?
+  project_id  String
+  amount      Decimal        @db.Decimal(15, 2)
+  status      DonationStatus @default(pending)
+  proof_image String?
+  message     String?
+
+  // Diisi hanya untuk donatur tamu (tidak login).
+  guest_name  String?
+  guest_email String?
+  guest_phone String?
+
+  // Jejak audit: siapa admin yang memverifikasi dan kapan.
+  verified_at    DateTime?
+  verified_by_id String?
+
+  created_at DateTime @default(now())
+
+  user        User?   @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  verified_by User?   @relation("DonationVerifier", fields: [verified_by_id], references: [id], onDelete: SetNull)
+  project     Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  // Rekap dana per project selalu memfilter (project_id, status).
+  @@index([project_id, status])
+  @@index([user_id, created_at])
+  @@map("donations")
+}
+
+// =====================================================
+// volunteers — pendaftaran relawan
+// =====================================================
+model Volunteer {
+  id         String          @id @default(uuid())
+  user_id    String
+  project_id String
+  phone      String?
+  reason     String?         @db.Text
+  status     VolunteerStatus @default(pending)
+  joined_at  DateTime        @default(now())
+
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  // Satu user hanya boleh mendaftar sekali per project. Sebelumnya hanya dicek
+  // dengan findFirst lalu create — ada jendela race untuk request bersamaan.
+  @@unique([user_id, project_id])
+  @@index([project_id, status])
+  @@map("volunteers")
+}
+
+// =====================================================
+// notifications — notifikasi in-app
+// =====================================================
+model Notification {
+  id         String           @id @default(uuid())
+  user_id    String
+  title      String
+  message    String
+  type       NotificationType @default(info)
+  is_read    Boolean          @default(false)
+  created_at DateTime         @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, is_read])
+  @@map("notifications")
+}

@@ -1,0 +1,246 @@
+.page {
+  padding: 80px 0;
+  background: var(--color-bg);
+  min-height: 100vh;
+}
+
+.inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: #059669;
+  letter-spacing: 0.07em;
+  font-weight: 700;
+  margin-bottom: 8px;
+  margin-top: 0;
+}
+
+.title {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.accentBar {
+  width: 48px;
+  height: 4px;
+  background: linear-gradient(90deg, #059669, #0d9488);
+  border-radius: 99px;
+  margin: 12px auto 0;
+}
+
+.summaryCard {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  color: white;
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.summaryLabel {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-bottom: 6px;
+  margin-top: 0;
+}
+
+.summaryValue {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 8px 20px;
+  border-radius: 99px;
+  border: 1.5px solid var(--color-border);
+  background: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+  font-family: inherit;
+  color: var(--color-text);
+}
+
+.tab:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.tabActive {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.donationItem {
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.iconWrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  color: var(--color-primary);
+}
+
+.info {
+  flex: 1;
+}
+
+.projectTitle {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 3px;
+  margin-top: 0;
+}
+
+.date {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.amount {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.badgePending {
+  background: #fef9c3;
+  color: #92400e;
+}
+
+.badgeSuccess {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badgeFailed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+}
+
+.emptyState p {
+  margin: 0 0 6px;
+}
+
+.authNotice {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 16px 20px;
+  color: #1e40af;
+  font-size: 0.9rem;
+}
+
+/* Menyalin jejak .summaryCard (padding, radius, margin) tanpa gradiennya —
+   balok abu-abu di atas latar hijau tua justru terbaca seperti kerusakan. */
+.skeletonSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 135px;
+  padding: 28px;
+  margin-bottom: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.linkDonasi {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 24px;
+  background: var(--color-primary);
+  color: white;
+  border-radius: 99px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  transition: background 0.2s;
+}
+
+.linkDonasi:hover {
+  background: #047857;
+}
+
+.summaryHint {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.projectTitle a:hover {
+  text-decoration: underline;
+}

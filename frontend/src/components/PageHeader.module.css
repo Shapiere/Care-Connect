@@ -1,0 +1,177 @@
+/* ===================================================
+   PageHeader.module.css — Shared Hero Strip Header
+   Dipakai oleh: ProjectPage, DonasiPage, VolunteerPage, RiwayatDonasi
+   =================================================== */
+
+.heroStrip {
+  position: relative;
+  background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 40%, #f0f9ff 100%);
+  border-bottom: 1px solid #d1fae5;
+  padding: 56px 0 48px;
+  overflow: hidden;
+}
+
+/* Subtle dot pattern */
+.dotsBg {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#059669 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+/* Soft color blobs */
+.blob1 {
+  position: absolute;
+  top: -60px;
+  right: 10%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(5, 150, 105, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.blob2 {
+  position: absolute;
+  bottom: -80px;
+  left: 5%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Layout */
+.inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.content {
+  flex: 1;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 16px;
+}
+
+.breadcrumbItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.breadcrumbSep {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  margin: 0 2px;
+}
+
+.breadcrumbLink {
+  font-size: 0.78rem;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.breadcrumbLink:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+.breadcrumbCurrent {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Eyebrow */
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+  margin: 0 0 10px;
+}
+
+/* Title */
+.title {
+  font-size: clamp(1.75rem, 3.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  margin: 0 0 14px;
+  line-height: 1.15;
+}
+
+/* Accent bar */
+.accentBar {
+  width: 44px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary), #0d9488);
+  border-radius: 99px;
+  margin-bottom: 14px;
+}
+
+/* Subtitle */
+.subtitle {
+  font-size: 0.95rem;
+  color: #475569;
+  margin: 0;
+  max-width: 520px;
+  line-height: 1.65;
+}
+
+/* Decorative icon on the right */
+.iconDecor {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconBubble {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.12), rgba(13, 148, 136, 0.08));
+  border: 1px solid rgba(5, 150, 105, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+
+.iconBubble svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.5;
+}
+
+@media (max-width: 640px) {
+  .heroStrip {
+    padding: 40px 0 36px;
+  }
+
+  .iconDecor {
+    display: none;
+  }
+
+  .title {
+    font-size: clamp(1.5rem, 5vw, 2rem);
+  }
+}

@@ -1,0 +1,91 @@
+import prisma from '../config/prisma.js';
+
+const ownerSelect = { owner: { select: { id: true, name: true } } };
+
+/**
+ * Daftar project publik. Hanya status `approved` yang pernah keluar dari sini —
+ * project pending/rejected tidak boleh bocor ke halaman publik.
+ */
+export const listApprovedProjects = async ({ search, category, page = 1, limit = 12 }) => {
+  const where = {
+    status: 'approved',
+    ...(category ? { category } : {}),
+    ...(search
+      ? {
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+            { description: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {}),
+  };
+
+  const [items, total] = await Promise.all([
+    prisma.project.findMany({
+      where,
+      include: ownerSelect,
+      orderBy: { created_at: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.project.count({ where }),
+  ]);
+
+  return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+};
+
+export const findProjectById = (id) => prisma.project.findUnique({ where: { id }, include: ownerSelect });
+
+export const listProjectsByOwner = (owner_id) =>
+  prisma.project.findMany({
+    where: { owner_id },
+    orderBy: { created_at: 'desc' },
+    include: {
+      _count: { select: { donations: { where: { status: 'success' } }, volunteers: true } },
+    },
+  });
+
+export const createProject = (data) => prisma.project.create({ data, include: ownerSelect });
+
+export const updateProject = (id, data) => prisma.project.update({ where: { id }, data, include: ownerSelect });
+
+export const deleteProject = (id) => prisma.project.delete({ where: { id } });
+
+/**
+ * Daftar project untuk panel admin: semua status ikut, jadi jumlah barisnya
+ * tumbuh tanpa batas. Bentuk kembaliannya disamakan dengan `listApprovedProjects`
+ * supaya controller bisa memakai meta paginasi yang sama.
+ */
+export const listAllProjectsForAdmin = async ({ page = 1, limit = 20 } = {}) => {
+  const [items, total] = await Promise.all([
+    prisma.project.findMany({
+      orderBy: { created_at: 'desc' },
+      include: {
+        owner: { select: { id: true, name: true, email: true } },
+        _count: { select: { donations: { where: { status: 'success' } } } },
+      },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.project.count(),
+  ]);
+
+  return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+};
+
+/**
+ * Hitung ulang `current_donation` dari donasi berstatus success.
+ * Selalu diturunkan dari data donasi, tidak pernah di-increment manual —
+ * agar total tidak bisa melenceng saat status donasi diubah bolak-balik.
+ */
+export const syncProjectFunds = async (project_id, client = prisma) => {
+  const { _sum } = await client.donation.aggregate({
+    where: { project_id, status: 'success' },
+    _sum: { amount: true },
+  });
+
+  return client.project.update({
+    where: { id: project_id },
+    data: { current_donation: _sum.amount ?? 0 },
+  });
+};

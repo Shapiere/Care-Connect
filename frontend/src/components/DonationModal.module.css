@@ -1,0 +1,363 @@
+/* ===== OVERLAY ===== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===== MODAL BOX ===== */
+.modal {
+  background: var(--color-surface, #fff);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 96vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+  scrollbar-width: none;
+}
+
+.modal::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ===== TOAST (inside modal) ===== */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #065f46;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 20px 20px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ===== HEADER ===== */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22px 24px 12px;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--color-primary, #059669);
+  margin: 0 0 3px;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-text, #111);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.closeBtn {
+  background: var(--color-bg, #f9fafb);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-text-muted, #6b7280);
+  flex-shrink: 0;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.closeBtn:hover {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+/* ===== PROJECT NAME STRIP ===== */
+.projectName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  background: var(--color-primary-light, #ecfdf5);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.projectLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary, #059669);
+  flex-shrink: 0;
+}
+
+.projectTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text, #111);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== ERROR BOX ===== */
+.errorBox {
+  margin: 12px 24px 0;
+  padding: 10px 14px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* ===== FORM ===== */
+.form {
+  padding: 12px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formRow {
+  display: flex;
+  gap: 12px;
+}
+
+.formRow > * {
+  flex: 1;
+}
+
+.guestSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--color-bg, #f9fafb);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  margin-top: -2px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #6b7280);
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.checkboxLabel input[type='checkbox'] {
+  accent-color: var(--color-primary, #059669);
+  cursor: pointer;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text, #111);
+}
+
+.required {
+  color: #ef4444;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--color-text-muted, #6b7280);
+  font-size: 0.78rem;
+}
+
+/* ===== NOMINAL CHIPS ===== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1.5px solid var(--color-border, #e5e7eb);
+  background: white;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  color: var(--color-text, #111);
+}
+
+.chip:hover,
+.chipActive {
+  background: var(--color-primary, #059669);
+  color: white;
+  border-color: var(--color-primary, #059669);
+}
+
+/* ===== INPUT / TEXTAREA ===== */
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1.5px solid var(--color-border, #e5e7eb);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--color-text, #111);
+  background: white;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary, #059669);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+}
+
+.textarea {
+  resize: none;
+}
+
+/* ===== FILE UPLOAD ===== */
+.fileInput {
+  display: none;
+}
+
+.fileLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1.5px dashed var(--color-border, #e5e7eb);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #6b7280);
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+  user-select: none;
+  font-family: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fileLabel:hover {
+  border-color: var(--color-primary, #059669);
+  color: var(--color-primary, #059669);
+}
+
+.fileLabelDone {
+  border-color: var(--color-primary, #059669);
+  color: var(--color-primary, #059669);
+  border-style: solid;
+}
+
+/* ===== SUBMIT ===== */
+.btnSubmit {
+  width: 100%;
+  padding: 10px;
+  background: var(--color-primary, #059669);
+  color: white;
+  border: none;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+  margin-top: 4px;
+}
+
+.btnSubmit:hover {
+  background: #047857;
+}
+
+.btnSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* === Konfirmasi sukses (menggantikan toast yang menutup modal otomatis) === */
+.successBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 32px 24px 28px;
+  color: var(--color-primary);
+}
+
+.successTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.successDesc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  max-width: 38ch;
+  margin-bottom: 8px;
+}

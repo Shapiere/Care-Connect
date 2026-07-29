@@ -1,0 +1,315 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.card {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #f3f4f6;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(22, 163, 74, 0.08);
+  border-color: #dcfce7;
+}
+
+/* Image */
+.imageLink {
+  display: block;
+  text-decoration: none;
+}
+
+.imageWrapper {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: #f8f9fa;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.card:hover .image {
+  transform: scale(1.05);
+}
+
+/* Placeholder kategori — dipakai ulang oleh kartu trending di halaman Home. */
+.imageFallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fallback-fg, #16a34a);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fallback-fg, #16a34a) 16%, #ffffff) 0%,
+    var(--fallback-bg, #f0fdf4) 55%,
+    color-mix(in srgb, var(--fallback-fg, #16a34a) 8%, #ffffff) 100%
+  );
+}
+
+/* Pola titik halus: penanda bahwa area ini memang placeholder, bukan gambar rusak. */
+.imageFallback::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 12px 12px;
+  opacity: 0.14;
+}
+
+.imageFallbackIcon {
+  position: relative;
+  width: 30%;
+  min-width: 40px;
+  max-width: 64px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  opacity: 0.5;
+}
+
+/* Badge diangkat di atas completedOverlay supaya kategori tetap terbaca pada
+   project yang sudah 100%. */
+.categoryBadge {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.deadlineBadge {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.95);
+  color: #4b5563;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.deadlineBadgeUrgent {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Wash hijau dibuat pekat dan blur-nya dinaikkan: pada versi 0.7/blur 2px teks
+   di bawahnya (judul fallback, atau judul yang tercetak di gambar seed) masih
+   terbaca dan bertabrakan dengan teks overlay. */
+.completedOverlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.93), rgba(21, 128, 61, 0.96));
+  backdrop-filter: blur(8px);
+}
+
+.completedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  color: #15803d;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.completedIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Body */
+.body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  color: #16a34a;
+}
+
+.description {
+  font-size: 0.85rem;
+  color: #6b7280;
+  line-height: 1.5;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.location {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+/* Progress */
+.progressWrapper {
+  margin-top: auto; /* Pushes progress to bottom of body */
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.progressCollectedLabel {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.progressCollectedAmount {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.progressTarget {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.progressBar {
+  height: 6px;
+  background: #f3f4f6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 99px;
+  background: #16a34a;
+  transition: width 0.8s ease;
+}
+
+.progressFooter {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.progressPercent {
+  color: #16a34a;
+}
+
+.progressDays {
+  color: #6b7280;
+}
+
+/* Footer / Action */
+.footer {
+  padding: 0 16px 16px;
+}
+
+.btnDonasi {
+  width: 100%;
+  padding: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  background: #16a34a;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+}
+
+.btnDonasi:hover {
+  background: #15803d;
+}
+
+.btnDonasi:active {
+  transform: scale(0.98);
+}
+
+.tooltipWrap {
+  width: 100%;
+  position: relative;
+  display: block;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: white;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 10;
+}

@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap');
+
+.footer {
+  background: linear-gradient(160deg, #064e3b 0%, #111827 50%, #1e3a5f 100%);
+  padding: 60px 0 80px;
+  color: #fff;
+  font-family: var(--font, 'Inter', sans-serif);
+  border-top: none;
+}
+
+.footerContainer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.footerMain {
+  display: flex;
+  justify-content: space-between;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+.footerBrand {
+  max-width: 380px;
+}
+
+.brandGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.logoMark {
+  width: 48px;
+  height: 48px;
+  background: #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.logoMarkInner {
+  font-size: 24px;
+  color: #fff;
+}
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.footerLogoText {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.8rem;
+  font-weight: 400;
+  color: #fff;
+  margin: 4px 0 8px;
+  letter-spacing: -0.02em;
+  position: relative;
+  display: inline-flex;
+}
+
+.trademark {
+  color: #ef4444; /* red trademark symbol */
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+  margin-left: 2px;
+  margin-top: 4px;
+}
+
+.footerTagline {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+
+.footerSubTagline {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #fff;
+}
+
+.footerLinks {
+  display: flex;
+  gap: 80px;
+  margin-top: 48px;
+}
+
+.footerCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footerColTitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.footerCol a {
+  font-size: 0.85rem;
+  color: #fff;
+  transition: opacity 0.2s;
+  text-decoration: none;
+}
+
+.footerCol a:hover {
+  opacity: 0.8;
+}
+
+@media (max-width: 900px) {
+  .footerMain {
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .footerLinks {
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 0;
+  }
+}
+
+.footerNote {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  opacity: 0.65;
+}
