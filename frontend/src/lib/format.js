@@ -43,5 +43,5 @@ export const daysUntil = (value) => {
 export const progressPercent = (collected, target) => {
   const t = Number(target ?? 0);
   if (!t) return 0;
-  return Math.min(Math.round((Number(collected ?? 0) / t) * 100), 100);
+  return Math.min(Math.max(Math.round((Number(collected ?? 0) / t) * 100), 0), 100);
 };

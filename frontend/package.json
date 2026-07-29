@@ -9,11 +9,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
-    "format:check": "prettier --check \"src/**/*.{js,jsx,css}\""
+    "format": "prettier --write \"{src,tests}/**/*.{js,jsx,css}\"",
+    "format:check": "prettier --check \"{src,tests}/**/*.{js,jsx,css}\""
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

@@ -42,7 +42,7 @@ jobs:
       - run: npm test
 
   frontend:
-    name: Frontend (lint, build)
+    name: Frontend (lint, format, test, build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -60,6 +60,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
       - run: npm run build
 
   migrations:
@@ -78,7 +79,7 @@ jobs:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: careconnect_ci
-        ports: ['5432:5432']
+        ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -88,6 +89,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/careconnect_ci
       JWT_SECRET: ci-secret-yang-panjangnya-lebih-dari-32-karakter
+      NODE_ENV: test
+      UPLOAD_DIR: uploads-ci
 
     steps:
       - uses: actions/checkout@v4
@@ -121,3 +124,7 @@ jobs:
 
       # Seed harus jalan di atas skema hasil migrasi, bukan asumsi.
       - run: npm run seed
+
+      # Menjalankan API asli di atas database hasil migrasi dan seed.
+      - name: Uji integrasi API dengan PostgreSQL
+        run: npm run test:e2e

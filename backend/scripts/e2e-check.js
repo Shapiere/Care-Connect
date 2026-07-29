@@ -2,10 +2,19 @@
  * Pemeriksaan ujung-ke-ujung terhadap database sungguhan.
  *
  * Berbeda dari tests/ yang memakai Prisma tiruan, skrip ini menembak API asli
- * di atas data hasil seed. Dijalankan manual: `node e2e-check.mjs`
+ * di atas data hasil seed. Jalankan dengan `npm run test:e2e`.
  */
 const { app } = await import('../src/app.js');
 const server = app.listen(5188);
+await new Promise((resolve, reject) => {
+  const onError = (error) => reject(error);
+  server.once('error', onError);
+  server.once('listening', () => {
+    server.off('error', onError);
+    resolve();
+  });
+});
+server.unref();
 const B = 'http://127.0.0.1:5188/api';
 
 let pass = 0;
@@ -42,6 +51,14 @@ const PNG = Buffer.from(
     '0000000b4944415478da636000020000050001e9fadcd80000000049454e44ae426082',
   'hex',
 );
+const futureDate = (days) => {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+console.log('\n== 0. Health check ==');
+const health = await call('/health');
+check('GET /health', health.status === 200 && health.body?.status === 'success');
 
 console.log('\n== 1. Autentikasi & privilege escalation ==');
 const esc = await call('/auth/register', {
@@ -209,7 +226,7 @@ const created = await call('/projects', {
     description: 'Deskripsi pengujian yang cukup panjang untuk lolos validasi minimal.',
     category: 'PENDIDIKAN',
     target_donation: 5000000,
-    deadline: '2027-01-01',
+    deadline: futureDate(90),
     status: 'approved',
     current_donation: 999999999,
   }),
