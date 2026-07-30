@@ -1,29 +1,22 @@
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  HandRaisedIcon,
+  ShieldCheckIcon,
+  UserGroupIcon,
+} from '@heroicons/react/24/outline';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { formatDate } from '../lib/format';
 import styles from './VolunteerPage.module.css';
 
-function HandIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" />
-      <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
-      <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
-      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-    </svg>
-  );
-}
-
 const STATUS_LABEL = { accepted: 'Diterima', rejected: 'Ditolak', pending: 'Menunggu' };
+const REGISTRATION_STEPS = [
+  { index: '01', title: 'Pilih kegiatan', description: 'Tentukan charity yang ingin kamu bantu.' },
+  { index: '02', title: 'Ceritakan kontribusi', description: 'Bagikan alasan dan pengalaman yang relevan.' },
+  { index: '03', title: 'Tunggu tinjauan', description: 'Pemilik kegiatan meninjau pendaftaranmu.' },
+];
 
 export default function VolunteerPage() {
   const [searchParams] = useSearchParams();
@@ -31,6 +24,8 @@ export default function VolunteerPage() {
 
   const [projects, setProjects] = useState([]);
   const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState('');
+  const [projectsReloadKey, setProjectsReloadKey] = useState(0);
 
   const [selectedProjectId, setSelectedProjectId] = useState(urlProjectId);
   const [phone, setPhone] = useState('');
@@ -38,6 +33,8 @@ export default function VolunteerPage() {
 
   const [volunteers, setVolunteers] = useState([]);
   const [volunteersLoading, setVolunteersLoading] = useState(false);
+  const [volunteersError, setVolunteersError] = useState('');
+  const [volunteersReloadKey, setVolunteersReloadKey] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -45,31 +42,47 @@ export default function VolunteerPage() {
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     const controller = new AbortController();
+    setProjectsLoading(true);
+    setProjectsError('');
+
     api
       .get('/projects?limit=50', { auth: false, signal: controller.signal })
       .then(({ data }) => setProjects(data ?? []))
-      .catch(() => setProjects([]))
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        setProjects([]);
+        setProjectsError('Daftar kegiatan belum dapat dimuat.');
+      })
       .finally(() => setProjectsLoading(false));
+
     return () => controller.abort();
-  }, []);
+  }, [projectsReloadKey]);
 
   useEffect(() => {
     if (!selectedProjectId) {
       setVolunteers([]);
+      setVolunteersError('');
       return undefined;
     }
 
     const controller = new AbortController();
     setVolunteersLoading(true);
+    setVolunteersError('');
+
     api
       .get(`/volunteers?project_id=${selectedProjectId}`, { auth: false, signal: controller.signal })
       .then(({ data }) => setVolunteers(data ?? []))
-      .catch(() => setVolunteers([]))
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        setVolunteers([]);
+        setVolunteersError('Daftar relawan belum dapat dimuat.');
+      })
       .finally(() => setVolunteersLoading(false));
 
     return () => controller.abort();
-  }, [selectedProjectId, successMsg]);
+  }, [selectedProjectId, successMsg, volunteersReloadKey]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -107,45 +120,63 @@ export default function VolunteerPage() {
       .join('')
       .toUpperCase();
 
+  const selectedProject = projects.find((project) => String(project.id) === String(selectedProjectId));
+
   return (
     <div className={styles.page}>
-      <PageHeader
-        eyebrow="Bergabung Bersama Kami"
-        title="Daftar Relawan"
-        subtitle="Jadilah bagian dari gerakan sosial nyata. Daftarkan diri dan mulai berkontribusi."
-        breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Relawan' }]}
-        icon={<HandIcon />}
-      />
+      <header className={styles.pageHeader}>
+        <div className={`container ${styles.headerRail}`}>
+          <Link to="/">Beranda</Link>
+          <span aria-hidden="true">/</span>
+          <span>Relawan</span>
+        </div>
+        <div className={`container ${styles.headerInner}`}>
+          <div>
+            <p className={styles.eyebrow}>Bergabung / kontribusi waktu</p>
+            <h1>Waktumu bisa menjadi bantuan nyata.</h1>
+          </div>
+          <aside className={styles.headerBrief}>
+            <span>Privasi / koordinasi</span>
+            <p>Nomor kontak hanya digunakan untuk koordinasi setelah minat relawanmu ditinjau.</p>
+          </aside>
+        </div>
+      </header>
 
-      <div className="container">
+      <main className="container">
+        <section className={styles.processRail} aria-labelledby="volunteer-process-heading">
+          <div className={styles.processIntro}>
+            <p>Alur pendaftaran</p>
+            <h2 id="volunteer-process-heading">Dari minat menjadi kontribusi.</h2>
+          </div>
+          <ol className={styles.processList}>
+            {REGISTRATION_STEPS.map((step) => (
+              <li key={step.index}>
+                <span>{step.index}</span>
+                <strong>{step.title}</strong>
+                <p>{step.description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <div className={styles.layout}>
-          <div className={styles.formCard}>
+          <section className={styles.formCard} aria-labelledby="volunteer-form-heading">
             <div className={styles.cardHeader}>
               <div className={styles.cardIconWrap}>
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <line x1="19" y1="8" x2="19" y2="14" />
-                  <line x1="22" y1="11" x2="16" y2="11" />
-                </svg>
+                <HandRaisedIcon aria-hidden="true" />
               </div>
               <div>
-                <h2 className={styles.cardTitle}>Daftarkan Dirimu</h2>
-                <p className={styles.cardSubtitle}>Isi data di bawah untuk bergabung sebagai relawan</p>
+                <span className={styles.cardIndex}>01</span>
+                <h2 id="volunteer-form-heading" className={styles.cardTitle}>
+                  Kirim minat relawan
+                </h2>
+                <p className={styles.cardSubtitle}>Pilih kegiatan dan ceritakan cara kamu ingin membantu.</p>
               </div>
             </div>
 
             {successMsg && (
               <div className={styles.successBox} role="status">
+                <CheckCircleIcon aria-hidden="true" />
                 {successMsg}
               </div>
             )}
@@ -156,9 +187,17 @@ export default function VolunteerPage() {
             )}
 
             <form onSubmit={handleSubmit} className={styles.form}>
+              <div className={styles.privacyNote}>
+                <ShieldCheckIcon aria-hidden="true" />
+                <p>
+                  <strong>Kontak tetap privat</strong>
+                  <span>Nomor WhatsApp hanya digunakan untuk koordinasi dan tidak ditampilkan di halaman publik.</span>
+                </p>
+              </div>
+
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="project-select">
-                  Pilih Charity
+                  Kegiatan yang dipilih
                 </label>
                 <select
                   id="project-select"
@@ -170,19 +209,29 @@ export default function VolunteerPage() {
                     setSuccessMsg('');
                   }}
                   disabled={projectsLoading}
+                  required
                 >
-                  <option value="">{projectsLoading ? 'Memuat charity...' : '-- Pilih charity tujuan --'}</option>
-                  {projects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.title}
+                  <option value="">{projectsLoading ? 'Memuat kegiatan...' : 'Pilih kegiatan tujuan'}</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.title}
                     </option>
                   ))}
                 </select>
+                {projectsError && (
+                  <button
+                    type="button"
+                    className={styles.inlineRetry}
+                    onClick={() => setProjectsReloadKey((key) => key + 1)}
+                  >
+                    {projectsError} Coba lagi
+                  </button>
+                )}
               </div>
 
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="phone-input">
-                  Nomor WhatsApp Aktif
+                  Nomor WhatsApp aktif
                 </label>
                 <input
                   id="phone-input"
@@ -191,23 +240,34 @@ export default function VolunteerPage() {
                   placeholder="Contoh: 081234567890"
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
+                  autoComplete="tel"
+                  required
                 />
+                <span className={styles.fieldHelp}>Gunakan nomor yang dapat dihubungi oleh pemilik kegiatan.</span>
                 {fieldErrors.phone && <span className={styles.fieldError}>{fieldErrors.phone}</span>}
               </div>
 
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="reason-input">
-                  Alasan Bergabung
+                  Alasan bergabung
                 </label>
                 <textarea
                   id="reason-input"
                   className={styles.textarea}
-                  placeholder="Ceritakan alasan kamu ingin menjadi relawan dan pengalaman yang relevan..."
+                  placeholder="Ceritakan alasanmu dan pengalaman yang relevan..."
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
-                  rows={4}
+                  rows={5}
+                  minLength={10}
                   maxLength={1000}
+                  required
                 />
+                <div className={styles.fieldMeta}>
+                  <span className={styles.fieldHelp}>
+                    Minimal 10 karakter. Fokus pada kemampuan atau waktu yang bisa diberikan.
+                  </span>
+                  <span className={styles.characterCount}>{reason.length}/1000</span>
+                </div>
                 {fieldErrors.reason && <span className={styles.fieldError}>{fieldErrors.reason}</span>}
               </div>
 
@@ -217,73 +277,81 @@ export default function VolunteerPage() {
                     <span className={styles.spinner} /> Mendaftarkan...
                   </>
                 ) : (
-                  'Daftar Sekarang'
+                  <>
+                    Kirim pendaftaran
+                    <ArrowRightIcon aria-hidden="true" />
+                  </>
                 )}
               </button>
             </form>
-          </div>
+          </section>
 
-          <div className={styles.listCard}>
+          <section className={styles.listCard} aria-labelledby="volunteer-list-heading">
             <div className={styles.cardHeader}>
               <div className={styles.cardIconWrap}>
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
+                <UserGroupIcon aria-hidden="true" />
               </div>
               <div>
-                <h2 className={styles.cardTitle}>{selectedProjectId ? 'Relawan Terdaftar' : 'Daftar Relawan'}</h2>
+                <span className={styles.cardIndex}>02</span>
+                <h2 id="volunteer-list-heading" className={styles.cardTitle}>
+                  {selectedProjectId ? 'Relawan terdaftar' : 'Direktori relawan'}
+                </h2>
                 <p className={styles.cardSubtitle}>
-                  {selectedProjectId ? `${volunteers.length} relawan terdaftar` : 'Pilih charity untuk melihat relawan'}
+                  {selectedProjectId
+                    ? `${selectedProject?.title ?? 'Kegiatan terpilih'} · ${volunteers.length} pendaftar`
+                    : 'Pilih kegiatan untuk membuka daftar'}
                 </p>
               </div>
             </div>
 
             {volunteersLoading ? (
               <div className={styles.emptyState}>
-                <div className={styles.spinner} style={{ margin: '0 auto 12px' }} />
+                <div className={`${styles.spinner} ${styles.spinnerDark}`} />
                 <p>Memuat data relawan...</p>
               </div>
-            ) : !selectedProjectId ? (
+            ) : volunteersError ? (
               <div className={styles.emptyState}>
-                <div className={styles.emptyIcon}>👥</div>
-                <p>Pilih charity di sebelah kiri untuk melihat daftar relawan yang sudah terdaftar.</p>
+                <UserGroupIcon className={styles.emptyIcon} aria-hidden="true" />
+                <p>{volunteersError}</p>
+                <button type="button" onClick={() => setVolunteersReloadKey((key) => key + 1)}>
+                  Muat ulang
+                </button>
+              </div>
+            ) : !selectedProjectId ? (
+              <div className={styles.directoryIdle}>
+                <div className={styles.directoryColumns} aria-hidden="true">
+                  <span>Relawan</span>
+                  <span>Tanggal</span>
+                  <span>Status</span>
+                </div>
+                <p>Belum ada kegiatan dipilih.</p>
               </div>
             ) : volunteers.length === 0 ? (
-              <div className={styles.emptyState}>
-                <div className={styles.emptyIcon}>🙋</div>
-                <p>Belum ada relawan untuk charity ini. Jadilah yang pertama!</p>
+              <div className={styles.directoryEmpty}>
+                <span className={styles.emptyLabel}>Direktori / belum ada catatan</span>
+                <h3>Belum ada pendaftar.</h3>
+                <p>Kegiatan ini masih membuka kesempatan. Pendaftaranmu dapat menjadi catatan pertama.</p>
               </div>
             ) : (
               <div className={styles.volunteerList}>
-                {volunteers.map((v, index) => (
-                  <div key={v.id} className={styles.volunteerItem} style={{ animationDelay: `${index * 0.06}s` }}>
-                    <div className={styles.avatar}>{getInitials(v.user?.name)}</div>
+                {volunteers.map((volunteer, index) => (
+                  <div key={volunteer.id} className={styles.volunteerItem}>
+                    <span className={styles.volunteerIndex}>{String(index + 1).padStart(2, '0')}</span>
+                    <div className={styles.avatar}>{getInitials(volunteer.user?.name)}</div>
                     <div className={styles.volunteerInfo}>
-                      <span className={styles.volunteerName}>{v.user?.name ?? 'Relawan'}</span>
-                      <span className={styles.volunteerDate}>{formatDate(v.joined_at)}</span>
+                      <span className={styles.volunteerName}>{volunteer.user?.name ?? 'Relawan'}</span>
+                      <span className={styles.volunteerDate}>{formatDate(volunteer.joined_at)}</span>
                     </div>
-                    <span className={`${styles.badge} ${badgeClass(v.status)}`}>
-                      {STATUS_LABEL[v.status] ?? 'Menunggu'}
+                    <span className={`${styles.badge} ${badgeClass(volunteer.status)}`}>
+                      {STATUS_LABEL[volunteer.status] ?? 'Menunggu'}
                     </span>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,254 +1,321 @@
-import {
-  ChartBarIcon,
-  CheckBadgeIcon,
-  CurrencyDollarIcon,
-  FireIcon,
-  HandRaisedIcon,
-  PlusIcon,
-  UsersIcon,
-} from '@heroicons/react/24/outline';
+import { ArrowRightIcon, ArrowUpRightIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CreateCharityModal from '../components/CreateCharityModal';
-import Logo from '../components/Logo';
-import ProjectCard, { CategoryImageFallback } from '../components/ProjectCard';
+import ProjectCard from '../components/ProjectCard';
 import { Skeleton, SkeletonGroup, SkeletonProjectCard } from '../components/Skeleton';
 import { useAuth } from '../hooks/useAuth';
 import { api, projectImageUrl } from '../lib/api';
+import { categoryLabel } from '../lib/categories';
 import { formatNumber, formatRupiahShort, progressPercent } from '../lib/format';
 import styles from './Home.module.css';
 
-/**
- * Angka pada strip dampak diambil dari /api/stats.
- *
- * Sebelumnya konstanta ini berisi nilai karangan ("1.2K donatur", "Rp 48 Jt")
- * dan bahkan tidak pernah dirender sama sekali — dead code yang menyesatkan.
- */
-const IMPACT_CARDS = [
-  { key: 'activeProjects', Icon: ChartBarIcon, label: 'Charity Aktif', color: '#1a8c6e', format: formatNumber },
-  { key: 'totalDonors', Icon: UsersIcon, label: 'Total Donatur', color: '#3b82f6', format: formatNumber },
+const IMPACT_ITEMS = [
+  { key: 'totalDonors', label: 'Donatur terverifikasi', note: 'Kontributor yang telah tercatat', format: formatNumber },
   {
-    key: 'totalFunds',
-    Icon: CurrencyDollarIcon,
-    label: 'Dana Tersalurkan',
-    color: '#f97316',
-    format: formatRupiahShort,
+    key: 'activeProjects',
+    label: 'Charity tayang',
+    note: 'Kegiatan yang terbuka untuk dukungan',
+    format: formatNumber,
   },
-  { key: 'totalVolunteers', Icon: HandRaisedIcon, label: 'Relawan Aktif', color: '#8b5cf6', format: formatNumber },
+  { key: 'totalVolunteers', label: 'Relawan diterima', note: 'Orang yang bergabung di lapangan', format: formatNumber },
+  { key: 'totalFunds', label: 'Dana tersalurkan', note: 'Donasi yang telah diverifikasi', format: formatRupiahShort },
 ];
+
+const TRUST_POINTS = ['Pengajuan ditinjau admin', 'Donasi diverifikasi manual', 'Progres dapat dipantau'];
 
 function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
-
   const [projects, setProjects] = useState([]);
   const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState('');
   const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [failedHeroImages, setFailedHeroImages] = useState(() => new Set());
+  const [activeProjectId, setActiveProjectId] = useState(null);
   const [flash, setFlash] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
+
+    setProjectsLoading(true);
+    setProjectsError('');
+    setStatsLoading(true);
+    setStatsError('');
 
     api
       .get('/projects?limit=3', { auth: false, signal: controller.signal })
-      .then(({ data }) => setProjects(data ?? []))
-      .catch(() => setProjects([]))
-      .finally(() => setProjectsLoading(false));
+      .then(({ data }) => {
+        if (active) setProjects(data ?? []);
+      })
+      .catch((error) => {
+        if (!active || error.name === 'AbortError') return;
+        setProjects([]);
+        setProjectsError('Charity belum dapat dimuat. Periksa koneksi lalu coba lagi.');
+      })
+      .finally(() => {
+        if (active) setProjectsLoading(false);
+      });
 
     api
       .get('/stats', { auth: false, signal: controller.signal })
-      .then(({ data }) => setStats(data))
-      .catch(() => setStats(null));
+      .then(({ data }) => {
+        if (active) setStats(data);
+      })
+      .catch((error) => {
+        if (!active || error.name === 'AbortError') return;
+        setStats(null);
+        setStatsError('Ringkasan dampak belum dapat dimuat.');
+      })
+      .finally(() => {
+        if (active) setStatsLoading(false);
+      });
 
-    return () => controller.abort();
-  }, []);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [reloadKey]);
 
   const handleGalangDana = () => {
     if (user) setShowCreateModal(true);
     else navigate('/login?redirect=%2Fgalang-dana-saya');
   };
 
-  const trending = projects.slice(0, 3).map((project) => ({
+  const rankedProjects = projects.slice(0, 3).map((project) => ({
     ...project,
     percent: progressPercent(project.current_donation, project.target_donation),
   }));
-  const [featured, ...supporting] = trending;
-
-  // Kolom visual tetap dipesan selama loading supaya hero tidak melompat saat
-  // data tiba; kalau memang tidak ada project sama sekali hero jatuh ke satu kolom.
-  const showHeroVisual = projectsLoading || trending.length > 0;
+  const activeIndex = rankedProjects.findIndex((project) => project.id === activeProjectId);
+  const resolvedActiveIndex = activeIndex >= 0 ? activeIndex : 0;
+  const activeProject = rankedProjects[resolvedActiveIndex];
+  const showHeroVisual = projectsLoading || (!projectsError && rankedProjects.length > 0);
   const heroInnerClass = showHeroVisual ? styles.heroInner : `${styles.heroInner} ${styles.heroInnerSolo}`;
+  const deckReserve = `${Math.max(0, rankedProjects.length - 1) * 28}px`;
+
+  const markHeroImageFailed = (projectId) => {
+    setFailedHeroImages((failed) => {
+      const next = new Set(failed);
+      next.add(projectId);
+      return next;
+    });
+  };
 
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
-        <div className={styles.heroBlob1} />
-        <div className={styles.heroBlob2} />
+        <div className={`container ${styles.heroRail}`} aria-hidden="true">
+          <span>CareConnect / platform aksi sosial</span>
+        </div>
 
         <div className={`container ${heroInnerClass}`}>
           <div className={styles.heroContent}>
-            <div className={styles.heroBadge}>
-              <span className={styles.heroBadgeDot} />
-              <Logo size={16} />
-              Donasi & Relawan dalam Satu Tempat
-            </div>
-
             <h1 className={styles.heroTitle}>
-              <span className={styles.heroLine}>
-                Bersama Kita <span className={styles.heroHighlight}>Peduli</span>,
-              </span>
-              <span className={styles.heroLine}>
-                Bersama Kita <span className={styles.heroHighlight}>Berbagi</span>
-              </span>
+              Dari niat baik menjadi <em>dampak nyata.</em>
             </h1>
-
             <p className={styles.heroDesc}>
-              CareConnect menghubungkan donatur dan relawan dengan kegiatan sosial nyata. Setiap kontribusi, sekecil apa
-              pun, membuat perbedaan.
+              Temukan kegiatan yang telah ditinjau untuk didukung melalui donasi atau relawan.
             </p>
 
             <div className={styles.heroActions}>
-              <Link to="/projects" className="btn btn-primary">
-                Mulai Donasi
+              <Link to="/projects" className={styles.primaryAction}>
+                Jelajahi charity
+                <ArrowRightIcon aria-hidden="true" />
               </Link>
-              <Link to={user ? '/relawan' : '/login?redirect=%2Frelawan'} className="btn btn-outline">
-                {user ? 'Gabung Relawan' : 'Jadi Relawan'}
+              <Link to={user ? '/relawan' : '/login?redirect=%2Frelawan'} className={styles.secondaryAction}>
+                {user ? 'Daftar sebagai relawan' : 'Jadi relawan'}
               </Link>
             </div>
 
-            {/* Klaim di bawah ini menggambarkan alur yang benar-benar ada di aplikasi. */}
-            <div className={styles.heroTrust}>
-              <CheckBadgeIcon className={styles.trustIcon} aria-hidden="true" />
-              <span>Galang dana ditinjau admin</span>
-              <span className={styles.trustDot}>•</span>
-              <CheckBadgeIcon className={styles.trustIcon} aria-hidden="true" />
-              <span>Donasi diverifikasi manual</span>
-              <span className={styles.trustDot}>•</span>
-              <CheckBadgeIcon className={styles.trustIcon} aria-hidden="true" />
-              <span>Progres terbuka</span>
-            </div>
+            <ol className={styles.trustList}>
+              {TRUST_POINTS.map((point, index) => (
+                <li key={point}>
+                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  {point}
+                </li>
+              ))}
+            </ol>
           </div>
 
-          {/* Satu kartu utama + kartu pendukung yang mengalir ke bawah. Versi
-              sebelumnya menumpuk tiga kartu absolut dengan offset 120px, jadi
-              judul kartu belakang selalu tertutup begitu datanya bukan mockup. */}
           {showHeroVisual && (
-            <div className={styles.heroVisual}>
+            <aside className={styles.heroVisual} aria-label="Charity pilihan">
               {projectsLoading ? (
-                <SkeletonGroup label="Memuat charity trending..." className={styles.cardsStack}>
-                  <div className={styles.heroCardFeatured}>
-                    <Skeleton className={styles.heroCardImg} height="auto" radius="0" />
-                    <div className={styles.heroCardBody}>
-                      <Skeleton height={18} width="76%" />
-                      <Skeleton height={6} radius="var(--radius-full)" />
-                      <div className={styles.heroCardMeta}>
-                        <Skeleton width={118} height={12} />
-                        <Skeleton width={30} height={12} />
-                      </div>
-                    </div>
+                <SkeletonGroup label="Memuat charity pilihan..." className={styles.featurePanel}>
+                  <div className={styles.featureTopline}>
+                    <Skeleton width={112} height={12} />
+                    <Skeleton width={36} height={12} />
                   </div>
-                  {[0, 1].map((index) => (
-                    <div key={index} className={styles.heroCardMini}>
-                      <Skeleton width={30} height={30} radius="var(--radius-full)" />
-                      <div className={styles.heroCardMiniBody}>
-                        <Skeleton height={14} width="70%" />
-                        <Skeleton height={6} radius="var(--radius-full)" />
-                      </div>
-                      <Skeleton width={30} height={12} />
-                    </div>
-                  ))}
+                  <Skeleton className={styles.featureMedia} height="auto" radius="0" />
+                  <div className={styles.featureBody}>
+                    <Skeleton width={90} height={12} />
+                    <Skeleton width="82%" height={25} />
+                    <Skeleton width="100%" height={4} />
+                    <Skeleton width="62%" height={14} />
+                  </div>
                 </SkeletonGroup>
               ) : (
-                <div className={styles.cardsStack}>
-                  {featured && (
-                    <div className={styles.heroCardFeatured}>
-                      <div className={styles.heroCardImg}>
-                        {featured.image_url ? (
-                          <>
-                            <img
-                              src={projectImageUrl(featured.image_url)}
-                              alt=""
-                              className={styles.heroCardImgEl}
-                              loading="lazy"
-                            />
-                            {/* Vignette hanya untuk foto asli; di atas placeholder ia justru
-                              membuat gradien kategori terlihat kotor. */}
-                            <div className={styles.heroCardImgOverlay} />
-                          </>
-                        ) : (
-                          <CategoryImageFallback category={featured.category} />
-                        )}
-                        <span className={styles.heroCardBadge}>
-                          <FireIcon className={styles.trendingIcon} aria-hidden="true" />
-                          Trending #1
-                        </span>
-                      </div>
-                      <div className={styles.heroCardBody}>
-                        <p className={styles.heroCardTitle}>{featured.title}</p>
-                        <div className={styles.heroCardProgressBar}>
-                          <div className={styles.heroCardProgressFill} style={{ width: `${featured.percent}%` }} />
-                        </div>
-                        <div className={styles.heroCardMeta}>
-                          <span className={styles.heroCardCollected}>
-                            {formatRupiahShort(featured.current_donation)} terkumpul
-                          </span>
-                          <span className={styles.heroCardPct}>{featured.percent}%</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                activeProject && (
+                  <div
+                    className={styles.campaignDeck}
+                    style={{ '--deck-reserve': deckReserve }}
+                    aria-label={`${rankedProjects.length} charity pilihan`}
+                  >
+                    {rankedProjects.map((project, index) => {
+                      const projectImage = project.image_url ? projectImageUrl(project.image_url) : null;
+                      const showProjectImage = projectImage && !failedHeroImages.has(project.id);
+                      const isActive = project.id === activeProject.id;
+                      const deckDepth = rankedProjects.length - Math.abs(index - resolvedActiveIndex);
 
-                  {supporting.map((project, index) => (
-                    <div key={project.id} className={styles.heroCardMini}>
-                      <span className={styles.heroCardRank}>#{index + 2}</span>
-                      <div className={styles.heroCardMiniBody}>
-                        <p className={styles.heroCardMiniTitle}>{project.title}</p>
-                        <div className={styles.heroCardProgressBar}>
-                          <div className={styles.heroCardProgressFill} style={{ width: `${project.percent}%` }} />
-                        </div>
-                      </div>
-                      <span className={styles.heroCardMiniPct}>{project.percent}%</span>
-                    </div>
-                  ))}
-                </div>
+                      return (
+                        <article
+                          key={project.id}
+                          className={`${styles.featurePanel} ${styles.deckCard} ${
+                            isActive ? styles.deckCardActive : ''
+                          }`}
+                          style={{ '--deck-index': index, '--deck-depth': deckDepth }}
+                          onMouseEnter={() => setActiveProjectId(project.id)}
+                        >
+                          <Link
+                            to={`/projects/${project.id}`}
+                            className={styles.featureCardLink}
+                            aria-label={`Lihat charity ${project.title}`}
+                            onFocus={() => setActiveProjectId(project.id)}
+                          >
+                            <div className={styles.featureTopline}>
+                              <span>Kampanye pilihan</span>
+                              <span>
+                                {String(index + 1).padStart(2, '0')} / {String(rankedProjects.length).padStart(2, '0')}
+                              </span>
+                            </div>
+
+                            <div className={styles.featureMedia}>
+                              {showProjectImage ? (
+                                <img
+                                  src={projectImage}
+                                  alt={project.title}
+                                  onError={() => markHeroImageFailed(project.id)}
+                                />
+                              ) : (
+                                <span className={styles.featureFallback} aria-hidden="true">
+                                  <span>CareConnect</span>
+                                  <strong>{categoryLabel(project.category)}</strong>
+                                  <b aria-hidden="true">CC</b>
+                                </span>
+                              )}
+                              <span className={styles.featureCategory}>{categoryLabel(project.category)}</span>
+                            </div>
+
+                            <div className={styles.featureBody}>
+                              <h2 className={styles.featureTitle}>{project.title}</h2>
+
+                              <div className={styles.featureNumbers}>
+                                <div>
+                                  <span>Terkumpul</span>
+                                  <strong>{formatRupiahShort(project.current_donation)}</strong>
+                                </div>
+                                <div>
+                                  <span>Target</span>
+                                  <strong>{formatRupiahShort(project.target_donation)}</strong>
+                                </div>
+                              </div>
+
+                              <div
+                                className={styles.featureProgress}
+                                role="progressbar"
+                                aria-label={`Progres donasi ${project.title}`}
+                                aria-valuenow={project.percent}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                              >
+                                <span style={{ width: `${project.percent}%` }} />
+                              </div>
+
+                              <div className={styles.featureFooter}>
+                                <span>{project.percent}% tercapai</span>
+                                <span className={styles.featureDetail}>
+                                  Lihat detail
+                                  <ArrowUpRightIcon aria-hidden="true" />
+                                </span>
+                              </div>
+                            </div>
+                          </Link>
+
+                          <span
+                            className={`${styles.deckRailLabel} ${
+                              index < resolvedActiveIndex ? styles.deckRailLabelLeft : styles.deckRailLabelRight
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )
               )}
-            </div>
+            </aside>
           )}
         </div>
       </section>
 
-      <section className={styles.impactStrip}>
-        <div className={`container ${styles.impactGrid}`}>
-          {IMPACT_CARDS.map(({ key, Icon, label, color, format }) => (
-            <div key={key} className={styles.impactCard}>
-              <Icon className={styles.impactIcon} style={{ color }} aria-hidden="true" />
-              <span className={styles.impactValue}>
-                {stats ? format(stats[key]) : <Skeleton width={84} height={21} />}
-              </span>
-              <span className={styles.impactLabel}>{label}</span>
+      <section className={styles.impactStrip} aria-labelledby="impact-heading">
+        <div className="container">
+          <div className={styles.impactHeading}>
+            <p>Rekam dampak</p>
+            <h2 id="impact-heading">Angka yang berasal dari aksi nyata.</h2>
+          </div>
+          {statsError && (
+            <div className={styles.impactError} role="status">
+              <span>{statsError}</span>
+              <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+                Muat ulang
+              </button>
             </div>
-          ))}
+          )}
+          <dl className={styles.impactGrid}>
+            {IMPACT_ITEMS.map(({ key, label, note, format }, index) => (
+              <div key={key} className={styles.impactItem}>
+                <dt className={styles.impactLabel}>
+                  <span className={styles.impactIndex} aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  {label}
+                </dt>
+                <dd className={styles.impactValue}>
+                  {statsLoading ? <Skeleton width={86} height={30} /> : stats ? format(stats[key]) : '—'}
+                </dd>
+                <dd className={styles.impactNote}>{note}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       <section className={styles.projects}>
         <div className="container">
-          <div className={styles.sectionHeaderDark}>
-            <p className={styles.eyebrowDark}>* CHARITY SOSIAL</p>
-            <h2 className={styles.sectionTitleDark}>
-              Charity Terkini. <br /> <span className={styles.italicHighlight}>Bantu mereka sekarang.</span>
-            </h2>
-            <p className={styles.sectionSubtitleDark}>
-              Temukan dan dukung kegiatan sosial yang sedang membutuhkan bantuan.
-            </p>
-            <div className={styles.sectionActions}>
-              <button type="button" onClick={handleGalangDana} className="btn btn-primary">
-                <PlusIcon style={{ width: '18px', height: '18px' }} aria-hidden="true" /> Galang Dana
-              </button>
-              <Link to="/projects" className="btn btn-outline" style={{ borderColor: '#e5e5e5' }}>
-                Lihat Semua →
-              </Link>
+          <div className={styles.projectsHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>Charity terbaru</p>
+              <h2>Dukungan yang dibutuhkan hari ini.</h2>
+            </div>
+            <div className={styles.projectsIntro}>
+              <p>Pilih kegiatan yang paling dekat dengan kepedulianmu. Setiap donasi diverifikasi sebelum dicatat.</p>
+              <div className={styles.sectionActions}>
+                <button type="button" onClick={handleGalangDana} className={styles.textButton}>
+                  <PlusIcon aria-hidden="true" />
+                  Ajukan galang dana
+                </button>
+                <Link to="/projects" className={styles.textButton}>
+                  Lihat semua
+                  <ArrowRightIcon aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -264,6 +331,18 @@ function Home() {
                 <SkeletonProjectCard key={index} />
               ))}
             </SkeletonGroup>
+          ) : projectsError ? (
+            <div className={styles.projectsError} role="alert">
+              <div>
+                <span aria-hidden="true">Koneksi / 01</span>
+                <h3>Data charity belum tersambung.</h3>
+                <p>{projectsError}</p>
+              </div>
+              <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+                Coba lagi
+                <ArrowRightIcon aria-hidden="true" />
+              </button>
+            </div>
           ) : (
             <div className={styles.projectsGrid}>
               {projects.length === 0 ? (
@@ -277,19 +356,21 @@ function Home() {
       </section>
 
       <section className={styles.cta}>
-        <div className={styles.ctaGlow} />
-        <div className="container">
-          <div className={styles.ctaInner}>
-            <p className={styles.ctaEyebrow}>* BERGABUNG SEKARANG</p>
-            <h2 className={styles.ctaTitle}>Siap Berkontribusi?</h2>
-            <p className={styles.ctaDesc}>Setiap langkah kecilmu berarti besar bagi mereka.</p>
+        <div className={`container ${styles.ctaInner}`}>
+          <div>
+            <p className={styles.ctaEyebrow}>Mulai dari satu tindakan</p>
+            <h2>Temukan cara terbaikmu untuk membantu.</h2>
+          </div>
+          <div className={styles.ctaContent}>
+            <p>Donasi, menjadi relawan, atau ajukan kegiatan sosial yang layak mendapat perhatian.</p>
             <div className={styles.ctaActions}>
-              <Link to="/projects" className={styles.ctaBtnWhite}>
-                Jelajahi Charity
+              <Link to="/projects" className={styles.ctaPrimary}>
+                Jelajahi charity
+                <ArrowRightIcon aria-hidden="true" />
               </Link>
               {!user && (
-                <Link to="/register" className={styles.ctaBtnGhost}>
-                  Daftar Sekarang
+                <Link to="/register" className={styles.ctaSecondary}>
+                  Buat akun
                 </Link>
               )}
             </div>

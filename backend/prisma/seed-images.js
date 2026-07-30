@@ -69,50 +69,17 @@ const seededRandom = (seed) => {
   };
 };
 
-/** Geser rona di ruang HSL supaya warnanya tetap terbaca sebagai keluarga kategori yang sama. */
-const shiftHue = (hex, degrees) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const lightness = (max + min) / 2;
-  const delta = max - min;
-  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
-
-  let hue = 0;
-  if (delta !== 0) {
-    if (max === r) hue = ((g - b) / delta) % 6;
-    else if (max === g) hue = (b - r) / delta + 2;
-    else hue = (r - g) / delta + 4;
-  }
-  hue = (hue * 60 + degrees + 720) % 360;
-
-  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
-  const second = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
-  const base = [
-    [chroma, second, 0],
-    [second, chroma, 0],
-    [0, chroma, second],
-    [0, second, chroma],
-    [second, 0, chroma],
-    [chroma, 0, second],
-  ][Math.floor(hue / 60) % 6];
-
-  const channel = (value) =>
-    Math.round(Math.min(255, Math.max(0, (value + lightness - chroma / 2) * 255)))
-      .toString(16)
-      .padStart(2, '0');
-  return `#${base.map(channel).join('')}`;
-};
-
 /**
  * Satu template per kategori. Ikon digambar pada grid 24x24 lalu diperbesar saat
- * ditempel, sehingga semua kategori punya bobot visual yang sama.
+ * ditempel, sehingga semua kategori punya bobot visual yang sama. Paletnya tetap
+ * berada dalam keluarga hijau CareConnect; kategori dibedakan lewat ikon, label,
+ * komposisi, dan variasi terang-gelap, bukan warna pelangi.
  */
 const CATEGORY_TEMPLATES = {
   PENDIDIKAN: {
     label: 'Pendidikan',
-    from: '#4338ca',
-    to: '#8b5cf6',
+    from: '#123b31',
+    to: '#367d67',
     icon: `
       <path d="M2 8.4 L12 3.4 L22 8.4 L12 13.4 Z" />
       <path d="M6.2 10.6 V16.2 C6.2 16.2 8.6 18.4 12 18.4 C15.4 18.4 17.8 16.2 17.8 16.2 V10.6" />
@@ -120,24 +87,24 @@ const CATEGORY_TEMPLATES = {
   },
   KESEHATAN: {
     label: 'Kesehatan',
-    from: '#be123c',
-    to: '#fb7185',
+    from: '#173f35',
+    to: '#5c9b82',
     icon: `
       <path d="M12 20.6 C12 20.6 3.2 15.2 3.2 9.4 A4.3 4.3 0 0 1 12 6.8 A4.3 4.3 0 0 1 20.8 9.4 C20.8 15.2 12 20.6 12 20.6 Z" />
       <path d="M6.6 12.2 H9.4 L10.9 9.3 L13.2 14.8 L14.7 12.2 H17.4" />`,
   },
   LINGKUNGAN: {
     label: 'Lingkungan',
-    from: '#047857',
-    to: '#4ade80',
+    from: '#0d503d',
+    to: '#62ae7d',
     icon: `
       <path d="M20.4 3.6 C20.4 3.6 8.2 3.2 5.6 9.9 C3.5 15.3 9 19.2 12.8 18.3 C18.4 17 20.4 9.8 20.4 3.6 Z" />
       <path d="M7.2 20.4 C9.4 15 13.6 11.2 17.8 9" />`,
   },
   BENCANA_ALAM: {
     label: 'Bencana Alam',
-    from: '#c2410c',
-    to: '#fbbf24',
+    from: '#153b31',
+    to: '#4d8b72',
     icon: `
       <path d="M12 2.8 L19.4 12.2 H4.6 Z" />
       <path d="M12 6.6 V9.2" />
@@ -147,8 +114,8 @@ const CATEGORY_TEMPLATES = {
   },
   SOSIAL: {
     label: 'Sosial',
-    from: '#0369a1',
-    to: '#22d3ee',
+    from: '#104638',
+    to: '#499474',
     icon: `
       <circle cx="12" cy="7.2" r="3.2" />
       <path d="M5.6 20 C5.6 16.2 8.5 13.6 12 13.6 C15.5 13.6 18.4 16.2 18.4 20" />
@@ -159,8 +126,8 @@ const CATEGORY_TEMPLATES = {
   },
   PANTI_ASUHAN: {
     label: 'Panti Asuhan',
-    from: '#6d28d9',
-    to: '#e879f9',
+    from: '#203f36',
+    to: '#72a990',
     icon: `
       <path d="M2.6 11.2 L12 3.2 L21.4 11.2" />
       <path d="M5.2 9.4 V20.6 H18.8 V9.4" />
@@ -168,8 +135,8 @@ const CATEGORY_TEMPLATES = {
   },
   INFRASTRUKTUR: {
     label: 'Infrastruktur',
-    from: '#1e3a8a',
-    to: '#38bdf8',
+    from: '#173a32',
+    to: '#4c8874',
     icon: `
       <path d="M1.8 16.6 H22.2" />
       <path d="M12 16.6 V2.8" />
@@ -181,8 +148,8 @@ const CATEGORY_TEMPLATES = {
   },
   LAINNYA: {
     label: 'Lainnya',
-    from: '#0f766e',
-    to: '#5eead4',
+    from: '#12392f',
+    to: '#7aaa90',
     icon: `
       <path d="M3.2 10.4 H20.8 V20.8 H3.2 Z" />
       <path d="M2 6.4 H22 V10.4 H2 Z" />
@@ -204,9 +171,8 @@ const templateFor = (category) => CATEGORY_TEMPLATES[category] ?? CATEGORY_TEMPL
  * mengubah judulnya selagi pending.
  *
  * Konsekuensinya kategori yang sama akan menghasilkan gambar kembar, maka
- * komposisinya divariasikan dari `id` project: sudut gradien, pergeseran rona di
- * dalam keluarga warna kategori, serta jumlah/posisi/ukuran lingkaran dekoratif.
- * Warna dan ikon tetap menandai kategori.
+ * komposisinya divariasikan dari `id` project: sudut gradien, bobot ikon, serta
+ * jumlah/posisi/ukuran lingkaran dekoratif. Ikon dan badge tetap menandai kategori.
  */
 const projectSvg = ({ id, category }) => {
   const theme = templateFor(category);
@@ -214,8 +180,7 @@ const projectSvg = ({ id, category }) => {
 
   const angle = ((20 + rand() * 140) * Math.PI) / 180;
   const [dx, dy] = [Math.cos(angle) / 2, Math.sin(angle) / 2];
-  const from = shiftHue(theme.from, -22 + rand() * 44);
-  const to = shiftHue(theme.to, -22 + rand() * 44);
+  const { from, to } = theme;
 
   // Ikon tetap di tengah horizontal supaya kategori terbaca konsisten; hanya bobotnya yang bergeser.
   const scale = 12.2 + rand() * 1.8;

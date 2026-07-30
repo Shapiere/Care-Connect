@@ -1,8 +1,11 @@
 import { pagination } from './common.js';
 import { donationStatusSchema } from './donationSchema.js';
+import { projectStatusValueSchema } from './projectSchema.js';
+import { volunteerStatusValueSchema } from './volunteerSchema.js';
 
-/** Tabel project dan relawan di panel admin hanya perlu paginasi. */
-export const adminListQuerySchema = pagination;
+export const adminProjectsQuerySchema = pagination.extend({
+  status: projectStatusValueSchema.optional(),
+});
 
 /**
  * Tab donasi ikut menerima filter status.
@@ -13,4 +16,8 @@ export const adminListQuerySchema = pagination;
  */
 export const adminDonationsQuerySchema = pagination.extend({
   status: donationStatusSchema.shape.status.optional(),
+});
+
+export const adminVolunteersQuerySchema = pagination.extend({
+  status: volunteerStatusValueSchema.optional(),
 });

@@ -18,8 +18,11 @@ import VolunteerPage from './pages/VolunteerPage';
 function App() {
   return (
     <div className="app-wrapper">
+      <a href="#main-content" className="skip-link">
+        Lewati ke konten utama
+      </a>
       <Navbar />
-      <main className="main-content">
+      <main id="main-content" className="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />

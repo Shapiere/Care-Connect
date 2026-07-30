@@ -220,32 +220,32 @@ describe('Paginasi tabel admin', () => {
     expect(prismaMock.donation.findMany).not.toHaveBeenCalled();
   });
 
-  it('menyaring donasi berdasarkan status untuk antrean verifikasi', async () => {
-    prismaMock.donation.count.mockResolvedValue(3);
+  it.each(LISTS)('GET /api/admin/%s menyaring antrean pending di database', async (path, model) => {
+    prismaMock[model].count.mockResolvedValue(3);
 
     const res = await request(app)
-      .get('/api/admin/donations')
+      .get(`/api/admin/${path}`)
       .query({ status: 'pending' })
       .set('Authorization', bearer(ADMIN));
 
     expect(res.status).toBe(200);
-    expect(prismaMock.donation.findMany.mock.calls[0][0].where).toEqual({ status: 'pending' });
-    expect(prismaMock.donation.count).toHaveBeenCalledWith({ where: { status: 'pending' } });
+    expect(prismaMock[model].findMany.mock.calls[0][0].where).toEqual({ status: 'pending' });
+    expect(prismaMock[model].count).toHaveBeenCalledWith({ where: { status: 'pending' } });
   });
 
-  it('menolak nilai status yang tidak dikenal', async () => {
+  it.each(LISTS)('GET /api/admin/%s menolak nilai status yang tidak dikenal', async (path, model) => {
     const res = await request(app)
-      .get('/api/admin/donations')
+      .get(`/api/admin/${path}`)
       .query({ status: 'lunas' })
       .set('Authorization', bearer(ADMIN));
 
     expect(res.status).toBe(400);
-    expect(prismaMock.donation.findMany).not.toHaveBeenCalled();
+    expect(prismaMock[model].findMany).not.toHaveBeenCalled();
   });
 
-  it('tanpa filter status tidak mempersempit query donasi', async () => {
-    await request(app).get('/api/admin/donations').set('Authorization', bearer(ADMIN));
+  it.each(LISTS)('GET /api/admin/%s tanpa filter status tidak mempersempit query', async (path, model) => {
+    await request(app).get(`/api/admin/${path}`).set('Authorization', bearer(ADMIN));
 
-    expect(prismaMock.donation.findMany.mock.calls[0][0].where).toEqual({});
+    expect(prismaMock[model].findMany.mock.calls[0][0].where).toEqual({});
   });
 });

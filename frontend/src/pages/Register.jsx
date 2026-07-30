@@ -91,6 +91,7 @@ function Register() {
           </div>
           <h1 className={styles.authTitle}>Buat Akun Baru</h1>
           <p className={styles.authSubtitle}>Bergabung dan mulai berbagi kebaikan</p>
+          <p className={styles.demoNote}>Demo lokal · akun ini hanya untuk eksplorasi portofolio</p>
         </div>
 
         <form className={styles.authForm} onSubmit={handleSubmit} noValidate aria-busy={loading}>

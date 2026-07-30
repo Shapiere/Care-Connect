@@ -52,13 +52,15 @@ export const updateProject = (id, data) => prisma.project.update({ where: { id }
 export const deleteProject = (id) => prisma.project.delete({ where: { id } });
 
 /**
- * Daftar project untuk panel admin: semua status ikut, jadi jumlah barisnya
- * tumbuh tanpa batas. Bentuk kembaliannya disamakan dengan `listApprovedProjects`
- * supaya controller bisa memakai meta paginasi yang sama.
+ * Daftar project untuk panel admin. Filter status dikerjakan di database agar
+ * antrean pending tetap akurat di seluruh halaman, bukan hanya halaman aktif.
  */
-export const listAllProjectsForAdmin = async ({ page = 1, limit = 20 } = {}) => {
+export const listAllProjectsForAdmin = async ({ page = 1, limit = 20, status } = {}) => {
+  const where = status ? { status } : {};
+
   const [items, total] = await Promise.all([
     prisma.project.findMany({
+      where,
       orderBy: { created_at: 'desc' },
       include: {
         owner: { select: { id: true, name: true, email: true } },
@@ -67,7 +69,7 @@ export const listAllProjectsForAdmin = async ({ page = 1, limit = 20 } = {}) => 
       skip: (page - 1) * limit,
       take: limit,
     }),
-    prisma.project.count(),
+    prisma.project.count({ where }),
   ]);
 
   return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };

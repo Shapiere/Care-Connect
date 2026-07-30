@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Logo from './Logo';
 import styles from './Footer.module.css';
 
 function Footer() {
@@ -8,8 +9,8 @@ function Footer() {
         <div className={styles.footerMain}>
           <div className={styles.footerBrand}>
             <div className={styles.brandGroup}>
-              <div className={styles.logoMark}>
-                <span className={styles.logoMarkInner}>♡</span>
+              <div className={styles.logoMark} aria-hidden="true">
+                <Logo size={44} variant="light" decorative />
               </div>
               <div className={styles.logoTextGroup}>
                 <span className={styles.eyebrow}>INDONESIA • CHARITY, SAFELY</span>
@@ -41,7 +42,9 @@ function Footer() {
             </div>
             <div className={styles.footerCol}>
               <h4 className={styles.footerColTitle}>KONTAK</h4>
-              <a href="mailto:halo@careconnect.id">halo@careconnect.id</a>
+              <a href="mailto:halo@careconnect.id" className={styles.contactEmail}>
+                halo@careconnect.id
+              </a>
               <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
                 +62 812 3456 7890
               </a>

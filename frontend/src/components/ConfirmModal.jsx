@@ -20,12 +20,21 @@ function ConfirmDialog({
 
   return (
     <div className={styles.overlay} onClick={onOverlayClick}>
-      <div className={styles.modal} ref={ref} role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div
+        className={styles.modal}
+        ref={ref}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-message"
+      >
         <div className={styles.content}>
           <h2 className={styles.title} id="confirm-title">
             {title}
           </h2>
-          <p className={styles.message}>{message}</p>
+          <p className={styles.message} id="confirm-message">
+            {message}
+          </p>
         </div>
         <div className={styles.footer}>
           <button type="button" className={styles.cancelBtn} onClick={onCancel} disabled={isLoading}>

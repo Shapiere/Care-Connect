@@ -20,7 +20,7 @@ Save final images in `docs/screenshots/` with these names:
 | `projects.png`        | Campaign list         | Search, category filters, cards, verified progress           |
 | `project-detail.png`  | Campaign detail       | Story, progress, donation and volunteer actions              |
 | `admin-donations.png` | Admin donation review | Status filters, proof-review workflow, pagination            |
-| `mobile-projects.png` | Mobile campaign list  | Responsive navigation, readable cards and controls           |
+| `mobile-home.png`     | Mobile landing page   | Responsive navigation, readable hierarchy, and campaign card |
 
 Three strong images are better than many repetitive ones. Prioritize the landing page, project detail, and administrator review workflow.
 

@@ -30,10 +30,13 @@ export const listVolunteersByUser = (user_id) =>
     include: { project: { select: { id: true, title: true, image_url: true, deadline: true } } },
   });
 
-/** Daftar relawan untuk panel admin, dipaginasi dengan bentuk meta yang sama seperti tabel admin lainnya. */
-export const listAllVolunteersForAdmin = async ({ page = 1, limit = 20 } = {}) => {
+/** Daftar relawan admin dengan paginasi dan filter status di database. */
+export const listAllVolunteersForAdmin = async ({ page = 1, limit = 20, status } = {}) => {
+  const where = status ? { status } : {};
+
   const [items, total] = await Promise.all([
     prisma.volunteer.findMany({
+      where,
       orderBy: { joined_at: 'desc' },
       include: {
         user: { select: { id: true, name: true, email: true } },
@@ -42,7 +45,7 @@ export const listAllVolunteersForAdmin = async ({ page = 1, limit = 20 } = {}) =
       skip: (page - 1) * limit,
       take: limit,
     }),
-    prisma.volunteer.count(),
+    prisma.volunteer.count({ where }),
   ]);
 
   return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };

@@ -52,9 +52,13 @@ export const listProjectsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(12),
 });
 
+export const projectStatusValueSchema = z.enum(['pending', 'approved', 'rejected'], {
+  message: 'Status tidak valid.',
+});
+
 export const projectStatusSchema = z
   .object({
-    status: z.enum(['pending', 'approved', 'rejected'], { message: 'Status tidak valid.' }),
+    status: projectStatusValueSchema,
     rejection_reason: z.string().trim().max(500).optional(),
   })
   .refine((d) => d.status !== 'rejected' || (d.rejection_reason && d.rejection_reason.length >= 5), {

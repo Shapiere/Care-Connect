@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { api } from '../lib/api';
@@ -20,6 +20,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const menuButtonRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -58,6 +59,19 @@ function Navbar() {
     setShowNotifications(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [menuOpen]);
+
   const handleLogout = () => {
     logout();
     navigate('/');
@@ -72,7 +86,7 @@ function Navbar() {
     <div className={styles.navbarOuter}>
       <header className={styles.navbar}>
         <Link to="/" className={styles.navbarLogo}>
-          <Logo size={34} />
+          <Logo size={34} decorative />
           <span className={styles.logoText}>
             <span className={styles.logoTextCare}>Care</span>
             <span className={styles.logoTextConnect}>Connect</span>
@@ -196,6 +210,7 @@ function Navbar() {
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className={styles.hamburger}
           onClick={() => setMenuOpen((open) => !open)}

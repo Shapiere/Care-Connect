@@ -1,127 +1,125 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 .card {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #f3f4f6;
-  overflow: hidden;
-  transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.3s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-line-soft);
+  border-radius: 4px;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(22, 163, 74, 0.08);
-  border-color: #dcfce7;
+  transform: translateY(-3px);
+  border-color: var(--color-primary-dark);
+  box-shadow: 8px 8px 0 #e5e1d7;
 }
 
-/* Image */
 .imageLink {
   display: block;
-  text-decoration: none;
 }
 
 .imageWrapper {
   position: relative;
-  aspect-ratio: 16 / 9;
   width: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #f8f9fa;
+  background: var(--color-paper-deep);
+  border-bottom: 1px solid var(--color-line-soft);
 }
 
 .image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  filter: saturate(0.82) contrast(1.02);
+  transition:
+    transform 380ms ease,
+    filter 380ms ease;
 }
 
 .card:hover .image {
-  transform: scale(1.05);
+  transform: scale(1.025);
+  filter: saturate(0.98) contrast(1.02);
 }
 
-/* Placeholder kategori — dipakai ulang oleh kartu trending di halaman Home. */
 .imageFallback {
   position: relative;
-  width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--fallback-fg, #16a34a);
-  background-image: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--fallback-fg, #16a34a) 16%, #ffffff) 0%,
-    var(--fallback-bg, #f0fdf4) 55%,
-    color-mix(in srgb, var(--fallback-fg, #16a34a) 8%, #ffffff) 100%
-  );
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-forest);
+  color: var(--color-sage);
 }
 
-/* Pola titik halus: penanda bahwa area ini memang placeholder, bukan gambar rusak. */
 .imageFallback::before {
-  content: '';
   position: absolute;
   inset: 0;
   background-image: radial-gradient(currentColor 1px, transparent 1px);
-  background-size: 12px 12px;
-  opacity: 0.14;
+  background-size: 14px 14px;
+  content: '';
+  opacity: 0.12;
+}
+
+.imageFallback::after {
+  position: absolute;
+  right: -12px;
+  bottom: -38px;
+  color: rgba(255, 255, 255, 0.045);
+  content: 'CC';
+  font-size: 7rem;
+  font-weight: 800;
+  letter-spacing: -0.14em;
+  line-height: 1;
 }
 
 .imageFallbackIcon {
   position: relative;
-  width: 30%;
-  min-width: 40px;
-  max-width: 64px;
-  aspect-ratio: 1 / 1;
-  height: auto;
-  opacity: 0.5;
+  z-index: 1;
+  width: 58px;
+  height: 58px;
+  opacity: 0.72;
 }
 
-/* Badge diangkat di atas completedOverlay supaya kategori tetap terbaca pada
-   project yang sudah 100%. */
-.categoryBadge {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 12px;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 600;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.9),
-    0 2px 6px rgba(0, 0, 0, 0.14);
-}
-
+.categoryBadge,
 .deadlineBadge {
   position: absolute;
   z-index: 2;
-  top: 12px;
-  right: 12px;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.95);
-  color: #4b5563;
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  top: 14px;
+  padding: 6px 9px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.categoryBadge {
+  left: 14px;
+  border: 1px solid currentColor;
+}
+
+.deadlineBadge {
+  right: 14px;
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-line);
+  color: #435049;
 }
 
 .deadlineBadgeUrgent {
-  background: #fee2e2;
-  color: #dc2626;
+  background: #fff1ee;
+  border-color: #c7594e;
+  color: #9d3029;
 }
 
-/* Wash hijau dibuat pekat dan blur-nya dinaikkan: pada versi 0.7/blur 2px teks
-   di bawahnya (judul fallback, atau judul yang tercetak di gambar seed) masih
-   terbaca dan bertabrakan dengan teks overlay. */
 .completedOverlay {
   position: absolute;
   z-index: 1;
@@ -129,278 +127,193 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
-  background: linear-gradient(135deg, rgba(22, 163, 74, 0.93), rgba(21, 128, 61, 0.96));
-  backdrop-filter: blur(8px);
+  padding: 16px;
+  background: rgba(20, 43, 37, 0.9);
 }
 
 .completedBadge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 18px;
-  border-radius: var(--radius-full);
-  background: #ffffff;
-  color: #15803d;
-  font-size: 1rem;
+  padding: 9px 12px;
+  background: var(--color-paper-surface);
+  border: 1px solid var(--color-sage);
+  border-radius: 2px;
+  color: var(--color-primary-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1.2;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .completedIcon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
 
-/* Body */
 .body {
-  padding: 16px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
   flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px 20px 16px;
 }
 
 .title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #1f2937;
-  line-height: 1.4;
-  margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  min-height: 2.8em;
   overflow: hidden;
+  color: var(--color-ink);
+  font-size: 1.04rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .titleLink {
   color: inherit;
-  text-decoration: none;
+  transition: color var(--transition);
 }
 
 .titleLink:hover {
-  color: #16a34a;
+  color: var(--color-primary-dark);
 }
 
 .description {
-  font-size: 0.85rem;
-  color: #6b7280;
-  line-height: 1.5;
-  margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  min-height: 3em;
   overflow: hidden;
+  color: #5d6963;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .location {
-  font-size: 0.8rem;
-  color: #9ca3af;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin: 0;
+  color: #69756f;
+  font-size: 0.76rem;
 }
 
-/* Progress */
 .progressWrapper {
-  margin-top: auto; /* Pushes progress to bottom of body */
-  padding-top: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
 }
 
-.progressInfo {
+.progressInfo,
+.progressFooter {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.progressCollectedLabel {
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.progressCollectedAmount {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #16a34a;
+.progressCollectedLabel,
+.progressTarget,
+.progressFooter {
+  color: #647069;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
 }
 
 .progressTarget {
-  font-size: 0.75rem;
-  color: #9ca3af;
+  text-align: right;
+}
+
+.progressCollectedAmount {
+  color: var(--color-primary-dark);
+  font-size: 1.08rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 
 .progressBar {
-  height: 6px;
-  background: #f3f4f6;
-  border-radius: 99px;
+  height: 4px;
   overflow: hidden;
+  background: #dde2de;
 }
 
 .progressFill {
   height: 100%;
-  border-radius: 99px;
-  background: #16a34a;
-  transition: width 0.8s ease;
-}
-
-.progressFooter {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  font-weight: 600;
+  background: var(--color-primary-dark);
+  transition: width 500ms ease;
 }
 
 .progressPercent {
-  color: #16a34a;
+  color: var(--color-primary-dark);
+  font-weight: 700;
 }
 
 .progressDays {
-  color: #6b7280;
+  color: #647069;
 }
 
-/* Footer / Action */
 .footer {
-  padding: 0 16px 16px;
+  padding: 0 20px 20px;
 }
 
 .btnDonasi {
   width: 100%;
-  padding: 12px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 8px;
-  background: #16a34a;
-  color: white;
-  border: none;
-  cursor: pointer;
+  min-height: 46px;
+  padding: 11px 14px;
+  background: var(--color-primary-dark);
+  border: 1px solid var(--color-primary-dark);
+  border-radius: 2px;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 700;
   transition:
-    background 0.2s,
-    transform 0.1s;
+    background var(--transition),
+    border-color var(--transition);
 }
 
 .btnDonasi:hover {
-  background: #15803d;
+  background: var(--color-ink);
+  border-color: var(--color-ink);
 }
 
 .btnDonasi:active {
-  transform: scale(0.98);
+  background: #071f19;
 }
 
 .tooltipWrap {
-  width: 100%;
   position: relative;
   display: block;
+  width: 100%;
 }
 
 .tooltip {
   position: absolute;
+  z-index: 10;
   bottom: calc(100% + 8px);
   left: 50%;
+  padding: 7px 10px;
   transform: translateX(-50%);
-  background: #1f2937;
-  color: white;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  padding: 6px 12px;
-  border-radius: 6px;
-  pointer-events: none;
-  z-index: 10;
-}
-
-/* === Portfolio campaign-card polish === */
-.card {
-  font-family: var(--font);
-  border-radius: 20px;
-  border-color: var(--color-border);
-  box-shadow: 0 8px 24px rgba(20, 35, 31, 0.06);
-}
-
-.card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(19, 138, 112, 0.26);
-  box-shadow: 0 20px 44px rgba(20, 35, 31, 0.11);
-}
-
-.imageWrapper {
-  aspect-ratio: 16 / 9.5;
-}
-
-.categoryBadge,
-.deadlineBadge {
-  top: 13px;
-  padding: 5px 10px;
+  background: var(--color-ink);
+  border-radius: 2px;
+  color: #fff;
   font-size: 0.7rem;
-  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
-.categoryBadge {
-  left: 13px;
-}
+@media (max-width: 560px) {
+  .body {
+    padding: 18px 18px 14px;
+  }
 
-.deadlineBadge {
-  right: 13px;
-}
-
-.body {
-  padding: 19px 19px 15px;
-  gap: 9px;
-}
-
-.title {
-  min-height: 2.9em;
-  font-size: 1.03rem;
-  color: var(--color-text);
-}
-
-.titleLink:hover {
-  color: var(--color-primary-dark);
-}
-
-.description {
-  min-height: 3em;
-  color: var(--color-text-muted);
-}
-
-.progressWrapper {
-  padding-top: 17px;
-}
-
-.progressCollectedAmount {
-  font-size: 1.08rem;
-  color: var(--color-primary-dark);
-}
-
-.progressBar {
-  height: 7px;
-  background: var(--color-surface-muted);
-}
-
-.progressFill {
-  background: linear-gradient(90deg, var(--color-primary), #25a484);
-}
-
-.footer {
-  padding: 0 19px 19px;
-}
-
-.btnDonasi {
-  min-height: 44px;
-  padding: 11px 14px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  font-family: var(--font);
-  font-size: 0.86rem;
-  font-weight: 700;
-  box-shadow: 0 8px 18px rgba(19, 138, 112, 0.17);
-}
-
-.btnDonasi:hover {
-  background: var(--color-primary-dark);
+  .footer {
+    padding: 0 18px 18px;
+  }
 }

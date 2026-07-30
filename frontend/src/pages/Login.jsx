@@ -70,6 +70,7 @@ function Login() {
           </div>
           <h1 className={styles.authTitle}>Selamat Datang Kembali</h1>
           <p className={styles.authSubtitle}>Masuk ke akun CareConnect kamu</p>
+          <p className={styles.demoNote}>Demo lokal · gunakan data fiktif untuk mencoba alurnya</p>
         </div>
 
         <form className={styles.authForm} onSubmit={handleSubmit} noValidate aria-busy={loading}>

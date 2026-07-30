@@ -11,10 +11,12 @@ export const joinProjectSchema = z.object({
     .max(1000, 'Alasan maksimal 1000 karakter.'),
 });
 
+export const volunteerStatusValueSchema = z.enum(['pending', 'accepted', 'rejected'], {
+  message: 'Status harus salah satu dari: pending, accepted, rejected.',
+});
+
 export const volunteerStatusSchema = z.object({
-  status: z.enum(['pending', 'accepted', 'rejected'], {
-    message: 'Status harus salah satu dari: pending, accepted, rejected.',
-  }),
+  status: volunteerStatusValueSchema,
 });
 
 export const projectVolunteersQuerySchema = z.object({

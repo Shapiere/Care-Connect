@@ -12,7 +12,7 @@ CareConnect is a full-stack donation and volunteer management platform built for
 - **Real business workflow:** campaign review, donation proof verification, volunteer approval, audit metadata, and in-app notifications work together across three roles.
 - **Data integrity by design:** verified donation totals are recalculated inside serializable database transactions, money uses PostgreSQL `Decimal`, and donation history cannot be orphaned by project deletion.
 - **Security-focused uploads:** images are checked by file signature, decoded, stripped of metadata, re-encoded, and served through authorization-aware routes.
-- **Evidence-backed quality:** 110 automated tests, 35 seeded API integration checks against PostgreSQL, linting, formatting, production builds, and migration drift checks run in CI.
+- **Evidence-backed quality:** 116 automated tests, 35 seeded API integration checks against PostgreSQL, linting, formatting, production builds, and migration drift checks run in CI.
 
 ## Product workflow
 
@@ -27,6 +27,22 @@ flowchart LR
     P --> A[Volunteer application]
     A --> M[Admin accepts or rejects]
 ```
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="CareConnect homepage with featured campaign and impact record" width="49%" />
+  <img src="docs/screenshots/projects.png" alt="Campaign directory with search, category filters, and verified progress" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/project-detail.png" alt="Campaign detail with fundraising progress, donation, and volunteer actions" width="49%" />
+  <img src="docs/screenshots/admin-donations.png" alt="Administrator donation review table filtered to pending records" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-home.png" alt="Responsive CareConnect homepage on a mobile viewport" width="280" />
+</p>
 
 ### Visitor
 
@@ -84,7 +100,7 @@ See [Architecture and engineering decisions](docs/ARCHITECTURE.md) for request f
 
 | Check                 | Coverage                                                        |
 | --------------------- | --------------------------------------------------------------- |
-| Backend tests         | 103 Vitest/Supertest tests without an external database         |
+| Backend tests         | 109 Vitest/Supertest tests without an external database         |
 | Frontend tests        | 7 dependency-free tests using the Node.js test runner           |
 | API integration       | 35 checks through the real API and a seeded PostgreSQL database |
 | Database verification | Full migration history, schema drift check, and seed execution  |
@@ -182,7 +198,7 @@ Run commands from the corresponding `backend` or `frontend` directory.
 | `npm run dev`          | Nodemon development server     | Vite development server |
 | `npm run lint`         | ESLint                         | ESLint                  |
 | `npm run format:check` | Prettier check                 | Prettier check          |
-| `npm test`             | 103 Vitest/Supertest tests     | 7 Node.js tests         |
+| `npm test`             | 109 Vitest/Supertest tests     | 7 Node.js tests         |
 | `npm run test:e2e`     | 35 API/PostgreSQL checks       | -                       |
 | `npm run build`        | -                              | Production build        |
 | `npm run seed`         | Reset and seed demo data       | -                       |

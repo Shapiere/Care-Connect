@@ -68,6 +68,11 @@ export default function NotificationDropdown({ onClose, onUnreadCountChange }) {
   };
 
   const hasUnread = notifications.some((n) => !n.is_read);
+  const retryLoad = () => {
+    setError('');
+    setLoading(true);
+    load();
+  };
 
   return (
     <div id="notification-panel" className={styles.dropdown} ref={dropdownRef} role="dialog" aria-label="Notifikasi">
@@ -79,11 +84,16 @@ export default function NotificationDropdown({ onClose, onUnreadCountChange }) {
           </button>
         )}
       </div>
-      <div className={styles.list}>
+      <div className={styles.list} aria-live="polite" aria-busy={loading}>
         {loading ? (
           <div className={styles.empty}>Memuat...</div>
         ) : error ? (
-          <div className={styles.empty}>{error}</div>
+          <div className={styles.errorState} role="alert">
+            <p>{error}</p>
+            <button type="button" onClick={retryLoad}>
+              Coba lagi
+            </button>
+          </div>
         ) : notifications.length === 0 ? (
           <div className={styles.empty}>Belum ada notifikasi</div>
         ) : (

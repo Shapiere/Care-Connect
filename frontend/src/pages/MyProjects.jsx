@@ -1,3 +1,4 @@
+import { PlusIcon } from '@heroicons/react/24/outline';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ConfirmModal from '../components/ConfirmModal';
@@ -109,18 +110,27 @@ export default function MyProjects() {
 
   return (
     <div className={styles.page}>
-      <div className="container">
-        <div className={styles.header}>
+      <header className={styles.pageHeader}>
+        <div className={`container ${styles.headerRail}`}>
+          <span>Workspace / Galang dana</span>
+          <span>{loading ? 'Memuat rekaman' : `${projects.length} pengajuan`}</span>
+        </div>
+        <div className={`container ${styles.header}`}>
           <div>
-            <p className={styles.eyebrow}>Dasbor</p>
-            <h1 className={styles.title}>Galang Dana Saya</h1>
-            <p className={styles.subtitle}>Kelola pengajuan galang dana dan pantau perkembangannya.</p>
+            <p className={styles.eyebrow}>Dasbor pemilik kegiatan</p>
+            <h1 className={styles.title}>
+              Galang Dana <em>Saya</em>
+            </h1>
+            <p className={styles.subtitle}>Kelola pengajuan, baca status review, dan pantau dana terverifikasi.</p>
           </div>
-          <button type="button" className="btn btn-primary" onClick={() => setShowCreate(true)}>
-            + Galang Dana Baru
+          <button type="button" className={styles.createButton} onClick={() => setShowCreate(true)}>
+            <PlusIcon aria-hidden="true" />
+            Galang dana baru
           </button>
         </div>
+      </header>
 
+      <main className={`container ${styles.content}`}>
         {flash && (
           <div className={styles.flash} role="status">
             {flash}
@@ -146,7 +156,7 @@ export default function MyProjects() {
           </div>
         ) : (
           <div className={styles.list}>
-            {projects.map((project) => {
+            {projects.map((project, index) => {
               const meta = STATUS_META[project.status] ?? STATUS_META.pending;
               const percent = progressPercent(project.current_donation, project.target_donation);
               const locked = project.status === 'approved';
@@ -155,6 +165,7 @@ export default function MyProjects() {
                 <article key={project.id} className={styles.card}>
                   <div className={styles.cardTop}>
                     <div className={styles.cardHeading}>
+                      <span className={styles.recordLabel}>{String(index + 1).padStart(2, '0')} / Pengajuan</span>
                       <h2 className={styles.cardTitle}>
                         <Link to={`/projects/${project.id}`}>{project.title}</Link>
                       </h2>
@@ -206,7 +217,7 @@ export default function MyProjects() {
             })}
           </div>
         )}
-      </div>
+      </main>
 
       {(showCreate || editing) && (
         <CreateCharityModal

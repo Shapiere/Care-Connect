@@ -1,293 +1,172 @@
-import { useEffect, useRef, useState } from 'react';
+import { ArrowRightIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { api } from '../lib/api';
-import { formatNumber, formatRupiahShort } from '../lib/format';
-import {
-  CheckBadgeIcon,
-  BuildingOffice2Icon,
-  AcademicCapIcon,
-  GlobeAltIcon,
-  ShieldCheckIcon,
-  HeartIcon,
-  UserGroupIcon,
-  SparklesIcon,
-  EyeIcon,
-  RocketLaunchIcon,
-  HandRaisedIcon,
-} from '@heroicons/react/24/outline';
 import styles from './About.module.css';
 
-// Klaim di bawah hanya menyebut alur yang benar-benar berjalan di aplikasi.
-const ABOUT_CHECKLIST = [
-  'Setiap galang dana ditinjau admin sebelum tayang',
-  'Bukti transfer diverifikasi manual satu per satu',
-  'Total dana selalu dihitung ulang dari donasi terverifikasi',
-  'Daftar donatur terbuka tanpa memaparkan data kontak',
+const PROCESS_STEPS = [
+  {
+    index: '01',
+    title: 'Pengajuan',
+    detail: 'Pemilik kegiatan mengirim cerita, target, tenggat, dan bukti pendukung.',
+  },
+  { index: '02', title: 'Peninjauan', detail: 'Admin menilai pengajuan sebelum kegiatan dapat tampil secara publik.' },
+  {
+    index: '03',
+    title: 'Kontribusi',
+    detail: 'Donatur dan relawan memilih kegiatan yang paling dekat dengan kepeduliannya.',
+  },
+  { index: '04', title: 'Verifikasi', detail: 'Donasi dihitung setelah bukti ditinjau; status relawan juga tercatat.' },
 ];
 
-/**
- * Angka statistik diambil dari /api/stats.
- *
- * Sebelumnya bagian ini menampilkan "5.000+ Donatur" dan "Rp 2M+ Tersalurkan"
- * yang seluruhnya karangan. Di portfolio, angka yang tidak bisa dibuktikan
- * justru mengurangi kredibilitas — lebih baik menampilkan data apa adanya.
- */
-const STAT_CARDS = [
-  { key: 'totalDonors', label: 'Donatur Terverifikasi', icon: HeartIcon, format: formatNumber },
-  { key: 'activeProjects', label: 'Charity Tayang', icon: SparklesIcon, format: formatNumber },
-  { key: 'totalVolunteers', label: 'Relawan Diterima', icon: UserGroupIcon, format: formatNumber },
-  { key: 'totalFunds', label: 'Dana Tersalurkan', icon: RocketLaunchIcon, format: formatRupiahShort },
-];
-
-const VALUES = [
+const PRINCIPLES = [
   {
-    icon: EyeIcon,
-    title: 'Transparansi',
-    desc: 'Setiap rupiah yang masuk bisa dilacak. Kami percaya keterbukaan adalah fondasi kepercayaan.',
+    index: '01',
+    title: 'Transparansi sebelum skala',
+    description:
+      'Progres berasal dari transaksi terverifikasi, bukan angka promosi atau klaim yang tidak dapat dibuktikan.',
   },
   {
-    icon: HandRaisedIcon,
-    title: 'Kolaborasi',
-    desc: 'Menghubungkan donatur, relawan, dan organisasi dalam satu ekosistem yang saling mendukung.',
+    index: '02',
+    title: 'Privasi pada batas data',
+    description:
+      'Informasi publik dipilih secara eksplisit agar nomor kontak dan bukti pembayaran tidak ikut terekspos.',
   },
   {
-    icon: HeartIcon,
-    title: 'Empati',
-    desc: 'Setiap fitur dirancang dengan memahami kebutuhan mereka yang membutuhkan bantuan.',
+    index: '03',
+    title: 'Alur yang dapat ditinjau',
+    description: 'Setiap perubahan status memiliki pemilik, alasan, dan langkah berikutnya yang jelas bagi pengguna.',
   },
 ];
 
-const PARTNERS = [
-  {
-    id: 1,
-    Icon: BuildingOffice2Icon,
-    name: 'Yayasan Peduli Nusantara',
-    desc: 'Mitra sosial terpercaya sejak 2018',
-    color: '#059669',
-  },
-  {
-    id: 2,
-    Icon: AcademicCapIcon,
-    name: 'Universitas Indonesia',
-    desc: 'Kolaborasi program relawan mahasiswa',
-    color: '#3b82f6',
-  },
-  {
-    id: 3,
-    Icon: GlobeAltIcon,
-    name: 'Green Earth Indonesia',
-    desc: 'Gerakan lingkungan nasional',
-    color: '#10b981',
-  },
-  {
-    id: 4,
-    Icon: ShieldCheckIcon,
-    name: 'BNPB',
-    desc: 'Mitra resmi penanggulangan bencana',
-    color: '#f97316',
-  },
+const CHECKLIST = [
+  'Pengajuan ditinjau sebelum tayang',
+  'Bukti transfer diverifikasi manual',
+  'Total dihitung ulang dari donasi valid',
+  'Data kontak tidak tampil di ruang publik',
 ];
-
-function useInView(ref) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!ref.current) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisible(true);
-      },
-      { threshold: 0.15 },
-    );
-    obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [ref]);
-  return visible;
-}
 
 function About() {
   const { user } = useAuth();
-  const [stats, setStats] = useState(null);
-  const statsRef = useRef(null);
-  const valuesRef = useRef(null);
-  const aboutRef = useRef(null);
-  const partnersRef = useRef(null);
-
-  const statsVisible = useInView(statsRef);
-  const valuesVisible = useInView(valuesRef);
-  const aboutVisible = useInView(aboutRef);
-  const partnersVisible = useInView(partnersRef);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-
-    const controller = new AbortController();
-    api
-      .get('/stats', { auth: false, signal: controller.signal })
-      .then(({ data }) => setStats(data))
-      .catch(() => setStats(null));
-    return () => controller.abort();
   }, []);
 
   return (
     <div className={styles.page}>
-      {/* ── Hero ── */}
       <section className={styles.hero}>
-        <div className={styles.heroBg} />
-        <div className={styles.heroGlow} />
-        <div className="container">
-          <div className={styles.heroInner}>
-            <p className={styles.heroEyebrow}>Tentang CareConnect</p>
-            <h1 className={styles.heroTitle}>
-              Kami Percaya Setiap Orang Bisa
-              <span className={styles.heroHighlight}> Membuat Perubahan</span>
-            </h1>
-            <p className={styles.heroDesc}>
-              CareConnect hadir sebagai jembatan antara mereka yang ingin membantu dan mereka yang membutuhkan. Satu
-              platform, jutaan harapan.
-            </p>
-            <div className={styles.heroActions}>
-              <Link to="/projects" className={styles.heroBtnPrimary}>
-                Mulai Berdonasi
-              </Link>
-              <a href="#tentang" className={styles.heroBtnOutline}>
-                Pelajari Lebih Lanjut
-              </a>
-            </div>
-          </div>
+        <div className={`container ${styles.heroRail}`} aria-hidden="true">
+          <span>CareConnect / tentang platform</span>
+          <span>Proses · Privasi · Akuntabilitas</span>
         </div>
-      </section>
 
-      {/* ── Stats ── */}
-      <section className={styles.stats} ref={statsRef}>
-        <div className="container">
-          <div className={`${styles.statsGrid} ${statsVisible ? styles.fadeUp : ''}`}>
-            {STAT_CARDS.map((s, i) => (
-              <div key={s.key} className={styles.statItem} style={{ transitionDelay: `${i * 100}ms` }}>
-                <div className={styles.statIconWrap}>
-                  <s.icon className={styles.statIcon} />
-                </div>
-                <p className={styles.statValue}>{stats ? s.format(stats[s.key]) : '—'}</p>
-                <p className={styles.statLabel}>{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── About ── */}
-      <section className={styles.about} id="tentang" ref={aboutRef}>
-        <div className="container">
-          <div className={`${styles.aboutGrid} ${aboutVisible ? styles.fadeUp : ''}`}>
-            <div className={styles.aboutImgCol}>
-              <div className={styles.aboutImgWrap}>
-                <img
-                  src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800&h=600&fit=crop&q=80"
-                  alt="Tim relawan CareConnect beraksi di lapangan"
-                  className={styles.aboutImg}
-                  loading="lazy"
-                />
-                <div className={styles.aboutImgBadge}>
-                  <span className={styles.aboutImgBadgeValue}>Sejak 2018</span>
-                  <span className={styles.aboutImgBadgeLabel}>Melayani Indonesia</span>
-                </div>
-              </div>
+        <div className={styles.heroContent}>
+          <div className={`container ${styles.heroInner}`}>
+            <div>
+              <p className={styles.eyebrow}>Tentang CareConnect</p>
+              <h1 className={styles.heroTitle}>
+                Kepercayaan dibangun
+                <em>lewat proses yang terlihat.</em>
+              </h1>
             </div>
-            <div className={styles.aboutContent}>
-              <p className={styles.eyebrow}>Siapa Kami</p>
-              <h2 className={styles.aboutTitle}>Bersama Menciptakan Dampak Positif untuk Masyarakat</h2>
-              <p className={styles.aboutDesc}>
-                CareConnect adalah platform crowdsourcing terintegrasi yang menghubungkan organisasi sosial dengan
-                individu yang ingin berkontribusi bagi sesama. Setiap aksi kecil, baik tenaga maupun materi, memiliki
-                dampak besar jika dikelola dengan transparan dan efisien.
+            <div className={styles.heroIntro}>
+              <p>
+                CareConnect menghubungkan orang yang ingin membantu dengan kegiatan sosial yang membutuhkan dukungan,
+                melalui alur donasi dan relawan yang dapat ditinjau dari awal sampai akhir.
               </p>
-              <ul className={styles.aboutChecklist}>
-                {ABOUT_CHECKLIST.map((item) => (
-                  <li key={item} className={styles.aboutCheckItem}>
-                    <CheckBadgeIcon className={styles.aboutCheckIcon} aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div>
-                <Link to="/projects" className={styles.aboutBtn}>
-                  Jelajahi Charity →
+              <div className={styles.heroActions}>
+                <Link to="/projects" className={styles.primaryAction}>
+                  Jelajahi charity
+                  <ArrowRightIcon aria-hidden="true" />
                 </Link>
+                <a href="#cara-kerja" className={styles.secondaryAction}>
+                  Lihat cara kerja
+                </a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Values ── */}
-      <section className={styles.values} ref={valuesRef}>
-        <div className="container">
-          <div className={styles.sectionCenter}>
-            <p className={styles.eyebrow}>Nilai Kami</p>
-            <h2 className={styles.sectionTitle}>Prinsip yang Menggerakkan Kami</h2>
-            <p className={styles.sectionSubtitle}>
-              Setiap keputusan yang kami ambil berakar pada tiga nilai fundamental ini
-            </p>
+      <section className={styles.processSection} id="cara-kerja" aria-labelledby="process-heading">
+        <div className={`container ${styles.processGrid}`}>
+          <div className={styles.processBoard}>
+            <div className={styles.boardTopline}>
+              <span>Alur kontribusi</span>
+              <span>01—04</span>
+            </div>
+            <ol>
+              {PROCESS_STEPS.map((step) => (
+                <li key={step.index}>
+                  <span className={styles.processIndex}>{step.index}</span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div className={`${styles.valuesGrid} ${valuesVisible ? styles.fadeUp : ''}`}>
-            {VALUES.map((v, i) => (
-              <div key={i} className={styles.valueCard} style={{ transitionDelay: `${i * 120}ms` }}>
-                <div className={styles.valueIconWrap}>
-                  <v.icon className={styles.valueIcon} />
-                </div>
-                <h3 className={styles.valueTitle}>{v.title}</h3>
-                <p className={styles.valueDesc}>{v.desc}</p>
-              </div>
-            ))}
+
+          <div className={styles.processContent}>
+            <p className={styles.eyebrow}>Cara kerja</p>
+            <h2 id="process-heading">
+              <span>Bantuan yang baik perlu</span> <span>struktur yang jelas.</span>
+            </h2>
+            <p className={styles.processLead}>
+              Platform ini tidak menganggap kepercayaan sebagai slogan. Kepercayaan diterjemahkan menjadi pemeriksaan,
+              pembatasan akses, status yang eksplisit, dan angka yang dapat ditelusuri.
+            </p>
+            <ul className={styles.checklist}>
+              {CHECKLIST.map((item) => (
+                <li key={item}>
+                  <CheckIcon aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ── Partners ── */}
-      <section className={styles.partner} ref={partnersRef}>
-        <div className="container">
-          <div className={styles.sectionCenter}>
-            <p className={styles.eyebrow}>Mitra Kami</p>
-            <h2 className={styles.sectionTitle}>Dipercaya oleh Banyak Pihak</h2>
-            <p className={styles.sectionSubtitle}>
-              Bersama mitra terpercaya, kami wujudkan dampak sosial yang lebih luas
-            </p>
+      <section className={styles.principlesSection} aria-labelledby="principles-heading">
+        <div className={`container ${styles.principlesInner}`}>
+          <div className={styles.sectionHeader}>
+            <p className={styles.eyebrow}>Prinsip produk</p>
+            <h2 id="principles-heading">Tiga keputusan yang menjaga kepercayaan.</h2>
           </div>
-          <div className={`${styles.partnerGrid} ${partnersVisible ? styles.fadeUp : ''}`}>
-            {PARTNERS.map((p, i) => (
-              <div
-                key={p.id}
-                className={styles.partnerCard}
-                style={{ '--partner-color': p.color, transitionDelay: `${i * 100}ms` }}
-              >
-                <div className={styles.partnerIconWrap}>
-                  <p.Icon className={styles.partnerIcon} style={{ color: p.color }} aria-hidden="true" />
-                </div>
-                <h3 className={styles.partnerName}>{p.name}</h3>
-                <p className={styles.partnerDesc}>{p.desc}</p>
-              </div>
+          <ol className={styles.principlesGrid}>
+            {PRINCIPLES.map((principle) => (
+              <li key={principle.index}>
+                <span>{principle.index}</span>
+                <h3>{principle.title}</h3>
+                <p>{principle.description}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className={styles.cta}>
-        <div className={styles.ctaGlow} />
-        <div className="container">
-          <div className={styles.ctaInner}>
-            <p className={styles.ctaEyebrow}>* BERGABUNG SEKARANG</p>
-            <h2 className={styles.ctaTitle}>Siap Berkontribusi?</h2>
-            <p className={styles.ctaDesc}>
-              Bergabunglah dengan ribuan orang baik lainnya. Setiap langkah kecilmu berarti besar bagi mereka.
+      <section className={styles.scopeSection}>
+        <div className={`container ${styles.scopeGrid}`}>
+          <div>
+            <p className={styles.eyebrow}>Batas portofolio</p>
+            <h2>Demo yang jujur lebih kuat daripada klaim peluncuran palsu.</h2>
+          </div>
+          <div className={styles.scopeContent}>
+            <p>
+              CareConnect adalah proyek pembelajaran full-stack dengan data fiktif. Ia mendemonstrasikan alur produk,
+              keamanan data, pengujian, dan keputusan arsitektur—bukan layanan penggalangan dana yang sedang beroperasi.
             </p>
-            <div className={styles.ctaActions}>
-              <Link to="/projects" className={styles.ctaBtnWhite}>
-                Jelajahi Charity
+            <div className={styles.scopeActions}>
+              <Link to="/projects" className={styles.primaryAction}>
+                Lihat produknya
+                <ArrowRightIcon aria-hidden="true" />
               </Link>
               {!user && (
-                <Link to="/register" className={styles.ctaBtnGhost}>
-                  Daftar Sekarang
+                <Link to="/register" className={styles.secondaryAction}>
+                  Coba akun demo
                 </Link>
               )}
             </div>

@@ -1,6 +1,7 @@
+import { ArrowRightIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ConfirmModal from '../components/ConfirmModal';
-import PageHeader from '../components/PageHeader';
 import ProofViewer from '../components/ProofViewer';
 import useModalBehavior from '../hooks/useModalBehavior';
 import { api } from '../lib/api';
@@ -17,6 +18,13 @@ const TABS = [
 
 const PAGE_SIZE = 20;
 
+const PROJECT_STATUS_FILTERS = [
+  { value: '', label: 'Semua status' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+];
+
 const DONATION_STATUS_FILTERS = [
   { value: '', label: 'Semua status' },
   { value: 'pending', label: 'Pending' },
@@ -24,20 +32,12 @@ const DONATION_STATUS_FILTERS = [
   { value: 'failed', label: 'Failed' },
 ];
 
-function IconAdmin() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  );
-}
+const VOLUNTEER_STATUS_FILTERS = [
+  { value: '', label: 'Semua status' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'accepted', label: 'Accepted' },
+  { value: 'rejected', label: 'Rejected' },
+];
 
 /** Hook kecil untuk pola "muat data, tampilkan loading, tangkap error". */
 function useResource(path) {
@@ -124,6 +124,23 @@ function Pagination({ meta, setPage }) {
   );
 }
 
+function StatusFilter({ id, value, options, onChange }) {
+  return (
+    <div className={styles.tableToolbar}>
+      <label className={styles.filterLabel} htmlFor={id}>
+        Saring status
+      </label>
+      <select id={id} className={styles.statusSelect} value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map((filter) => (
+          <option key={filter.value} value={filter.value}>
+            {filter.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function StatCard({ label, value, hint, wide = false }) {
   return (
     <div className={`${styles.statCard} ${wide ? styles.statCardWide : ''}`}>
@@ -134,38 +151,107 @@ function StatCard({ label, value, hint, wide = false }) {
   );
 }
 
-function TabStatistik() {
+function TabStatistik({ onSelectTab }) {
   const { data: stats, loading, error } = useResource('/admin/stats');
 
   if (loading) return <div className={styles.loading}>Memuat statistik...</div>;
   if (error) return <div className={styles.alertError}>{error}</div>;
 
+  const reviewQueues = [
+    {
+      index: '01',
+      tab: 'project',
+      label: 'Pengajuan charity',
+      count: stats.pendingProjects,
+      description: 'Tinjau kelayakan dan detail kegiatan.',
+    },
+    {
+      index: '02',
+      tab: 'donasi',
+      label: 'Verifikasi donasi',
+      count: stats.pendingDonations,
+      description: 'Periksa nominal dan bukti transfer.',
+    },
+    {
+      index: '03',
+      tab: 'relawan',
+      label: 'Pendaftar relawan',
+      count: stats.pendingVolunteers,
+      description: 'Putuskan status pendaftaran relawan.',
+    },
+  ];
+
   return (
-    <div className={styles.statsGrid}>
-      {/* Nominal rupiah paling panjang di antara kelima kartu, jadi diberi dua kolom. */}
-      <StatCard
-        wide
-        label="Dana Terverifikasi"
-        value={formatRupiah(stats.totalFunds)}
-        hint="Hanya donasi berstatus success"
-      />
-      <StatCard
-        label="Total Donasi"
-        value={formatNumber(stats.totalDonations)}
-        hint={`${stats.pendingDonations} menunggu verifikasi`}
-      />
-      <StatCard
-        label="Total Project"
-        value={formatNumber(stats.totalProjects)}
-        hint={`${stats.pendingProjects} menunggu review`}
-      />
-      <StatCard
-        label="Pendaftar Relawan"
-        value={formatNumber(stats.totalVolunteers)}
-        hint={`${stats.pendingVolunteers} menunggu review`}
-      />
-      <StatCard label="Pengguna Terdaftar" value={formatNumber(stats.totalUsers)} />
-    </div>
+    <>
+      <section aria-labelledby="admin-summary-title">
+        <div className={styles.sectionHeading}>
+          <div>
+            <p className={styles.sectionEyebrow}>Snapshot / saat ini</p>
+            <h2 id="admin-summary-title">Ringkasan operasional</h2>
+          </div>
+          <p>Data terverifikasi dan aktivitas yang tercatat di seluruh platform.</p>
+        </div>
+
+        <div className={styles.statsGrid}>
+          {/* Nominal rupiah paling panjang di antara kelima kartu, jadi diberi dua kolom. */}
+          <StatCard
+            wide
+            label="Dana terverifikasi"
+            value={formatRupiah(stats.totalFunds)}
+            hint="Hanya donasi yang telah diverifikasi"
+          />
+          <StatCard
+            label="Total donasi"
+            value={formatNumber(stats.totalDonations)}
+            hint={`${stats.pendingDonations} menunggu verifikasi`}
+          />
+          <StatCard
+            label="Total charity"
+            value={formatNumber(stats.totalProjects)}
+            hint={`${stats.pendingProjects} menunggu review`}
+          />
+          <StatCard
+            label="Pendaftar relawan"
+            value={formatNumber(stats.totalVolunteers)}
+            hint={`${stats.pendingVolunteers} menunggu review`}
+          />
+          <StatCard label="Pengguna terdaftar" value={formatNumber(stats.totalUsers)} />
+        </div>
+      </section>
+
+      <section className={styles.reviewSection} aria-labelledby="admin-review-title">
+        <div className={styles.reviewHeader}>
+          <div>
+            <p className={styles.sectionEyebrow}>Antrean / keputusan</p>
+            <h2 id="admin-review-title">Perlu ditindaklanjuti</h2>
+          </div>
+          <p>Pilih antrean untuk langsung membuka ruang kerja terkait.</p>
+        </div>
+
+        <div className={styles.reviewList}>
+          {reviewQueues.map((queue) => (
+            <button
+              key={queue.tab}
+              type="button"
+              className={styles.reviewItem}
+              onClick={() => onSelectTab(queue.tab)}
+              aria-label={`Buka ${queue.label}: ${queue.count} menunggu review`}
+            >
+              <span className={styles.reviewIndex}>{queue.index}</span>
+              <span className={styles.reviewCopy}>
+                <strong>{queue.label}</strong>
+                <small>{queue.description}</small>
+              </span>
+              <span className={styles.reviewStatus}>
+                <strong>{formatNumber(queue.count)}</strong>
+                <small>{queue.count === 0 ? 'Antrean bersih' : 'Menunggu review'}</small>
+              </span>
+              <ArrowRightIcon className={styles.reviewArrow} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -210,7 +296,16 @@ function RejectReasonModal({ project, onCancel, onSubmit }) {
 }
 
 function TabProject() {
-  const { data: projects, meta, setPage, loading, error, setError, reload } = usePaginatedResource('/admin/projects');
+  const [statusFilter, setStatusFilter] = useState('pending');
+  const {
+    data: projects,
+    meta,
+    setPage,
+    loading,
+    error,
+    setError,
+    reload,
+  } = usePaginatedResource('/admin/projects', statusFilter ? `&status=${statusFilter}` : '');
   const [updatingId, setUpdatingId] = useState(null);
   const [rejecting, setRejecting] = useState(null);
   const [toDelete, setToDelete] = useState(null);
@@ -258,6 +353,15 @@ function TabProject() {
   return (
     <div className={styles.panel}>
       {error && <div className={styles.alertError}>{error}</div>}
+      <StatusFilter
+        id="project-status-filter"
+        value={statusFilter}
+        options={PROJECT_STATUS_FILTERS}
+        onChange={(status) => {
+          setStatusFilter(status);
+          setPage(1);
+        }}
+      />
       <div className={styles.tableWrap}>
         <table className={`${styles.table} ${styles.tableWide}`}>
           <thead>
@@ -276,7 +380,7 @@ function TabProject() {
             {projects.length === 0 ? (
               <tr>
                 <td colSpan={8} className={styles.emptyRow}>
-                  Belum ada project.
+                  {statusFilter ? 'Tidak ada project dengan status ini.' : 'Belum ada project.'}
                 </td>
               </tr>
             ) : (
@@ -342,7 +446,7 @@ function TabProject() {
 function TabDonasi() {
   // Antrean `pending` adalah pekerjaan utama admin, jadi statusnya bisa disaring
   // di server — bukan dengan mencari manual di antara donasi yang sudah selesai.
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('pending');
   const {
     data: donations,
     meta,
@@ -374,26 +478,15 @@ function TabDonasi() {
     <div className={styles.panel}>
       {error && <div className={styles.alertError}>{error}</div>}
 
-      <div className={styles.tableToolbar}>
-        <label className={styles.filterLabel} htmlFor="donation-status-filter">
-          Saring status
-        </label>
-        <select
-          id="donation-status-filter"
-          className={styles.statusSelect}
-          value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value);
-            setPage(1);
-          }}
-        >
-          {DONATION_STATUS_FILTERS.map((filter) => (
-            <option key={filter.value} value={filter.value}>
-              {filter.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      <StatusFilter
+        id="donation-status-filter"
+        value={statusFilter}
+        options={DONATION_STATUS_FILTERS}
+        onChange={(status) => {
+          setStatusFilter(status);
+          setPage(1);
+        }}
+      />
 
       <div className={styles.tableWrap}>
         <table className={`${styles.table} ${styles.tableWide}`}>
@@ -518,6 +611,7 @@ function VolunteerDetailModal({ volunteer, onClose }) {
 }
 
 function TabRelawan() {
+  const [statusFilter, setStatusFilter] = useState('pending');
   const {
     data: volunteers,
     meta,
@@ -526,7 +620,7 @@ function TabRelawan() {
     error,
     setError,
     reload,
-  } = usePaginatedResource('/admin/volunteers');
+  } = usePaginatedResource('/admin/volunteers', statusFilter ? `&status=${statusFilter}` : '');
   const [updatingId, setUpdatingId] = useState(null);
   const [selected, setSelected] = useState(null);
 
@@ -551,6 +645,15 @@ function TabRelawan() {
   return (
     <div className={styles.panel}>
       {error && <div className={styles.alertError}>{error}</div>}
+      <StatusFilter
+        id="volunteer-status-filter"
+        value={statusFilter}
+        options={VOLUNTEER_STATUS_FILTERS}
+        onChange={(status) => {
+          setStatusFilter(status);
+          setPage(1);
+        }}
+      />
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
@@ -566,7 +669,7 @@ function TabRelawan() {
             {volunteers.length === 0 ? (
               <tr>
                 <td colSpan={5} className={styles.emptyRow}>
-                  Belum ada pendaftar relawan.
+                  {statusFilter ? 'Tidak ada relawan dengan status ini.' : 'Belum ada pendaftar relawan.'}
                 </td>
               </tr>
             ) : (
@@ -613,13 +716,29 @@ export default function AdminPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader
-        eyebrow="Dashboard"
-        title="Admin Panel"
-        subtitle="Tinjau galang dana, verifikasi donasi, dan kelola relawan."
-        breadcrumb={[{ label: 'Beranda', href: '/' }, { label: 'Admin' }]}
-        icon={<IconAdmin />}
-      />
+      <header className={styles.pageHeader}>
+        <div className={`container ${styles.headerRail}`}>
+          <div>
+            <Link to="/">Beranda</Link>
+            <span aria-hidden="true">/</span>
+            <span>Admin</span>
+          </div>
+          <span>Restricted workspace</span>
+        </div>
+        <div className={`container ${styles.headerInner}`}>
+          <div>
+            <p className={styles.headerEyebrow}>Review &amp; verification</p>
+            <h1>
+              Admin <em>Panel</em>
+            </h1>
+            <p>Tinjau pengajuan, verifikasi donasi, dan kelola status relawan dari satu ruang kerja.</p>
+          </div>
+          <div className={styles.headerStamp} aria-hidden="true">
+            <ShieldCheckIcon />
+            <span>ACC / 01</span>
+          </div>
+        </div>
+      </header>
 
       <div className="container">
         <div className={styles.tabs} role="tablist">
@@ -638,7 +757,7 @@ export default function AdminPage() {
         </div>
 
         <div className={styles.tabContent}>
-          {activeTab === 'statistik' && <TabStatistik />}
+          {activeTab === 'statistik' && <TabStatistik onSelectTab={setActiveTab} />}
           {activeTab === 'project' && <TabProject />}
           {activeTab === 'donasi' && <TabDonasi />}
           {activeTab === 'relawan' && <TabRelawan />}

@@ -14,10 +14,11 @@
 }
 
 .modal {
-  background: white;
+  background: var(--color-paper-surface);
   width: 100%;
   max-width: 400px;
-  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
   box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -28,19 +29,21 @@
 }
 
 .content {
-  padding: 24px;
+  padding: 26px 26px 12px;
 }
 
 .title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #1e293b;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   margin: 0 0 12px 0;
 }
 
 .message {
   font-size: 0.95rem;
-  color: #475569;
+  color: #627168;
   line-height: 1.5;
   margin: 0;
 }
@@ -48,20 +51,20 @@
 .footer {
   display: flex;
   gap: 12px;
-  padding: 16px 24px;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  padding: 16px 26px 24px;
+  background: var(--color-paper);
+  border-top: 1px solid var(--color-line-soft);
   justify-content: flex-end;
 }
 
 .cancelBtn {
   padding: 10px 16px;
   border: 1px solid #cbd5e1;
-  background: white;
-  color: #475569;
+  background: transparent;
+  color: #475d53;
   font-weight: 600;
   font-size: 0.9rem;
-  border-radius: 6px;
+  border-radius: 2px;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -74,17 +77,17 @@
 .confirmBtn {
   padding: 10px 16px;
   border: none;
-  background: #ef4444;
+  background: #a8423b;
   color: white;
   font-weight: 600;
   font-size: 0.9rem;
-  border-radius: 6px;
+  border-radius: 2px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .confirmBtn:hover {
-  background: #dc2626;
+  background: #87342f;
 }
 
 .confirmBtn:disabled {
