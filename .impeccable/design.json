@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T03:40:00Z",
+  "title": "Design System: CareConnect",
+  "extensions": {
+    "colorMeta": {
+      "sea": {
+        "role": "primary",
+        "displayName": "Deep Archipelago Sea",
+        "canonical": "#0d2933",
+        "tonalRamp": [
+          "#040f14",
+          "#12272f",
+          "#2c4751",
+          "#4c6874",
+          "#708b96",
+          "#9cb2bb",
+          "#c6d4d9",
+          "#e9f0f3"
+        ]
+      },
+      "sea-elevated": {
+        "role": "primary",
+        "displayName": "Deep Sea Elevated",
+        "canonical": "#143a47",
+        "tonalRamp": [
+          "#011016",
+          "#0a2832",
+          "#244855",
+          "#446978",
+          "#698c9a",
+          "#97b3be",
+          "#c3d4dc",
+          "#e7f0f4"
+        ]
+      },
+      "sea-line": {
+        "role": "primary",
+        "displayName": "Deep Sea Line",
+        "canonical": "#214d5c",
+        "tonalRamp": [
+          "#001017",
+          "#042934",
+          "#1f4857",
+          "#3f6a7a",
+          "#658d9c",
+          "#94b4c0",
+          "#c1d5dd",
+          "#e6f0f4"
+        ]
+      },
+      "sea-border": {
+        "role": "primary",
+        "displayName": "Chart Sea Border",
+        "canonical": "#5a8a99",
+        "tonalRamp": [
+          "#001016",
+          "#012933",
+          "#1b4956",
+          "#3b6b79",
+          "#628e9c",
+          "#92b5c0",
+          "#c0d5dd",
+          "#e6f1f4"
+        ]
+      },
+      "sea-muted": {
+        "role": "primary",
+        "displayName": "Sea Mist Ink",
+        "canonical": "#b6cdd4",
+        "tonalRamp": [
+          "#060f11",
+          "#18272b",
+          "#33464c",
+          "#53676d",
+          "#768a90",
+          "#a1b1b6",
+          "#c9d3d6",
+          "#eaeff1"
+        ]
+      },
+      "sea-soft": {
+        "role": "primary",
+        "displayName": "Horizon Slate Ink",
+        "canonical": "#8cb0bc",
+        "tonalRamp": [
+          "#021014",
+          "#0e2830",
+          "#284852",
+          "#476974",
+          "#6c8c97",
+          "#99b3bc",
+          "#c4d4da",
+          "#e8f0f3"
+        ]
+      },
+      "verified": {
+        "role": "secondary",
+        "displayName": "Topographic Emerald",
+        "canonical": "#0d7a5f",
+        "tonalRamp": [
+          "#001409",
+          "#00301e",
+          "#00523a",
+          "#00755a",
+          "#45987e",
+          "#7fbda7",
+          "#b5dbcc",
+          "#e1f4ec"
+        ]
+      },
+      "verified-hover": {
+        "role": "secondary",
+        "displayName": "Topographic Emerald Hover",
+        "canonical": "#0a624c",
+        "tonalRamp": [
+          "#00130a",
+          "#002e1f",
+          "#00503c",
+          "#24735c",
+          "#52957f",
+          "#87bba8",
+          "#b9dacd",
+          "#e3f3ec"
+        ]
+      },
+      "verified-ink": {
+        "role": "secondary",
+        "displayName": "Verified Emerald Ink",
+        "canonical": "#085e48",
+        "tonalRamp": [
+          "#00130a",
+          "#002e1e",
+          "#00503b",
+          "#27725b",
+          "#54957e",
+          "#88bba8",
+          "#bad9cd",
+          "#e3f3ec"
+        ]
+      },
+      "verified-soft": {
+        "role": "secondary",
+        "displayName": "Verified Mint Tint",
+        "canonical": "#e6f5f0",
+        "tonalRamp": [
+          "#090f0d",
+          "#1d2623",
+          "#3a4542",
+          "#5a6762",
+          "#7d8985",
+          "#a6b1ad",
+          "#ccd3d0",
+          "#ecefee"
+        ]
+      },
+      "verified-light": {
+        "role": "secondary",
+        "displayName": "Reef Signal Teal",
+        "canonical": "#5eead4",
+        "tonalRamp": [
+          "#00150f",
+          "#003227",
+          "#005546",
+          "#007967",
+          "#009c8a",
+          "#67c1b1",
+          "#a9ded3",
+          "#dcf5ef"
+        ]
+      },
+      "beacon": {
+        "role": "tertiary",
+        "displayName": "Maritime Beacon Amber",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#250000",
+          "#4d0000",
+          "#781f00",
+          "#a24200",
+          "#c56a34",
+          "#e49a72",
+          "#f6c5ac",
+          "#ffe9dc"
+        ]
+      },
+      "beacon-hover": {
+        "role": "tertiary",
+        "displayName": "Maritime Beacon Hover",
+        "canonical": "#9a4206",
+        "tonalRamp": [
+          "#240000",
+          "#4a0500",
+          "#752300",
+          "#9e450d",
+          "#c16d41",
+          "#e19b79",
+          "#f3c6b0",
+          "#ffe9de"
+        ]
+      },
+      "beacon-bright": {
+        "role": "tertiary",
+        "displayName": "Lighthouse Signal Amber",
+        "canonical": "#f59e0b",
+        "tonalRamp": [
+          "#230100",
+          "#490900",
+          "#732800",
+          "#9b4b00",
+          "#be7200",
+          "#dea054",
+          "#f1c99c",
+          "#ffebd5"
+        ]
+      },
+      "beacon-bright-hover": {
+        "role": "tertiary",
+        "displayName": "Lighthouse Signal Hover",
+        "canonical": "#e59008",
+        "tonalRamp": [
+          "#230100",
+          "#480b00",
+          "#732900",
+          "#9b4b00",
+          "#be7200",
+          "#dda05a",
+          "#f0c99f",
+          "#ffebd6"
+        ]
+      },
+      "beacon-soft": {
+        "role": "tertiary",
+        "displayName": "Beacon Wash Tint",
+        "canonical": "#fef3c7",
+        "tonalRamp": [
+          "#110d00",
+          "#2b2405",
+          "#4b421d",
+          "#6d633c",
+          "#908661",
+          "#b6ae91",
+          "#d6d1be",
+          "#f1efe5"
+        ]
+      },
+      "beacon-ink": {
+        "role": "tertiary",
+        "displayName": "Beacon Umber Ink",
+        "canonical": "#92400e",
+        "tonalRamp": [
+          "#220100",
+          "#480900",
+          "#722600",
+          "#9b4819",
+          "#be6e47",
+          "#de9c7d",
+          "#f1c6b3",
+          "#ffe9df"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Alert Crimson",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#2d0000",
+          "#5a0000",
+          "#8a0000",
+          "#b7191a",
+          "#dc5147",
+          "#f98a7d",
+          "#ffbcb2",
+          "#ffe5df"
+        ]
+      },
+      "danger-hover": {
+        "role": "semantic",
+        "displayName": "Alert Crimson Hover",
+        "canonical": "#991b1b",
+        "tonalRamp": [
+          "#290000",
+          "#530000",
+          "#81000a",
+          "#ac302c",
+          "#d05d53",
+          "#ef9086",
+          "#fdbfb8",
+          "#ffe6e2"
+        ]
+      },
+      "danger-soft": {
+        "role": "semantic",
+        "displayName": "Alert Rose Tint",
+        "canonical": "#fef2f2",
+        "tonalRamp": [
+          "#100c0c",
+          "#292222",
+          "#494040",
+          "#6a6060",
+          "#8d8383",
+          "#b4acac",
+          "#d5cfcf",
+          "#f0eeee"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Coastal Survey White",
+        "canonical": "#f4f7f6",
+        "tonalRamp": [
+          "#0c0d0d",
+          "#232424",
+          "#414342",
+          "#616463",
+          "#848786",
+          "#acaeae",
+          "#d0d1d1",
+          "#eeeeee"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Pure Sheet White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0d0d0d",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "Muted Tidal",
+        "canonical": "#e9efef",
+        "tonalRamp": [
+          "#0c0e0e",
+          "#212525",
+          "#3f4343",
+          "#5f6464",
+          "#828787",
+          "#abafaf",
+          "#cfd1d1",
+          "#edefef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Charcoal Ink",
+        "canonical": "#0f1f24",
+        "tonalRamp": [
+          "#070f11",
+          "#19262b",
+          "#35454b",
+          "#55676d",
+          "#788a8f",
+          "#a3b1b5",
+          "#cad3d6",
+          "#ebeff1"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Harbor Slate Ink",
+        "canonical": "#41565e",
+        "tonalRamp": [
+          "#060f12",
+          "#17272c",
+          "#32464d",
+          "#52676f",
+          "#758a92",
+          "#a1b1b8",
+          "#c8d3d7",
+          "#eaeff2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Sounding Gray Ink",
+        "canonical": "#536870",
+        "tonalRamp": [
+          "#060f12",
+          "#17272c",
+          "#33464d",
+          "#52676f",
+          "#768a92",
+          "#a1b1b7",
+          "#c9d3d7",
+          "#eaeff1"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Survey Hairline",
+        "canonical": "#d5e0df",
+        "tonalRamp": [
+          "#0a0e0e",
+          "#1f2625",
+          "#3c4444",
+          "#5c6665",
+          "#7f8888",
+          "#a8b0af",
+          "#cdd2d2",
+          "#ecefef"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Control Boundary Slate",
+        "canonical": "#7a9196",
+        "tonalRamp": [
+          "#060f11",
+          "#17272a",
+          "#32464b",
+          "#52686c",
+          "#768a8f",
+          "#a1b1b5",
+          "#c8d3d6",
+          "#eaf0f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Hero",
+        "purpose": "Primary hero headline on the Home archipelago band at desktop breakpoints."
+      },
+      "headline": {
+        "displayName": "Page Headline",
+        "purpose": "Top-level editorial masthead headings on directory, detail, and About pages."
+      },
+      "title": {
+        "displayName": "Section & Dialog Title",
+        "purpose": "Major section headings, workspace headers, modal titles, and spotlight campaign titles."
+      },
+      "card-title": {
+        "displayName": "Card & Drawer Title",
+        "purpose": "Standard campaign card titles, slide-over drawer titles, and empty-state headings."
+      },
+      "body": {
+        "displayName": "Body Prose",
+        "purpose": "Default document reading copy, campaign stories, and hero lead paragraphs."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Card excerpts, dialog descriptions, table rows, and modal helper prose."
+      },
+      "label": {
+        "displayName": "UI Control Label",
+        "purpose": "Buttons, form labels, navigation links, tab triggers, and dropdown items."
+      },
+      "caption": {
+        "displayName": "Caption & Badge",
+        "purpose": "Minimum readable text size for badges, timestamps, field hints, and map pin labels."
+      },
+      "data": {
+        "displayName": "Numeric & Reference Data",
+        "purpose": "Strict monospace voice reserved exclusively for coordinates, account numbers, and campaign reference codes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 2px 8px -2px rgba(13, 41, 51, 0.06), 0 1px 2px rgba(13, 41, 51, 0.04)",
+        "purpose": "Subtle lift reserved exclusively for active pill-tab triggers inside a Muted Tidal track."
+      },
+      {
+        "name": "elevated",
+        "value": "0 14px 34px -12px rgba(13, 41, 51, 0.14), 0 4px 12px -4px rgba(13, 41, 51, 0.06)",
+        "purpose": "Floating elevation for account dropdowns, custom Radix selectors, and the notification popover panel without competing borders."
+      },
+      {
+        "name": "modal",
+        "value": "0 24px 64px -16px rgba(13, 41, 51, 0.24), 0 8px 20px -8px rgba(13, 41, 51, 0.1)",
+        "purpose": "Deep floating elevation for centered dialogs and slide-over Audit Verification Sheets above a translucent sea backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-atlas",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Primary exponential ease-out curve used across all CSS transitions and Motion animations (zero bounce)."
+      },
+      {
+        "name": "duration-fast",
+        "value": "120ms",
+        "purpose": "Dropdown menu and notification inbox row transitions."
+      },
+      {
+        "name": "duration-control",
+        "value": "150ms",
+        "purpose": "Button, input, tab, and notification trigger state changes."
+      },
+      {
+        "name": "duration-overlay",
+        "value": "220ms",
+        "purpose": "Navbar scroll transition, centered dialog entrance, and overlay fade."
+      },
+      {
+        "name": "duration-sheet",
+        "value": "260ms",
+        "purpose": "Right-side slide-over review sheet and mobile navigation drawer entrance."
+      },
+      {
+        "name": "duration-beam",
+        "value": "450ms",
+        "purpose": "Nusantara Atlas Map amber connector path draw toward the active Field Dossier Card."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default primary action button on light surfaces (15.19:1 contrast).",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Kirim untuk Ditinjau</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:none;border-radius:10px;background:#0d2933;color:#ffffff;font-family:\"Hanken Grotesk\",system-ui,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),transform 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:#143a47}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid #0d7a5f;outline-offset:2px}"
+    },
+    {
+      "name": "Beacon Bright Donate Button",
+      "kind": "button",
+      "refersTo": "button-beacon-bright",
+      "description": "Unified primary donation CTA across Hero, Spotlight, Campaign Detail, and DonationModal (7.07:1 AAA contrast).",
+      "html": "<button type=\"button\" class=\"ds-btn-beacon-bright\">Donasi Sekarang</button>",
+      "css": ".ds-btn-beacon-bright{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:none;border-radius:10px;background:#f59e0b;color:#0d2933;font-family:\"Hanken Grotesk\",system-ui,sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),transform 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-beacon-bright:hover{background:#e59008}.ds-btn-beacon-bright:active{transform:translateY(1px)}.ds-btn-beacon-bright:focus-visible{outline:2px solid #0d2933;outline-offset:2px}"
+    },
+    {
+      "name": "Admin Drawer Decision Pair",
+      "kind": "button",
+      "refersTo": "button-verified",
+      "description": "Calm Operate review footer pairing solid Topographic Emerald approval with destructive outline rejection.",
+      "html": "<div class=\"ds-decision-row\"><button type=\"button\" class=\"ds-btn-reject-outline\">Tolak Donasi</button><button type=\"button\" class=\"ds-btn-verified\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg>Verifikasi Donasi</button></div>",
+      "css": ".ds-decision-row{display:flex;flex-wrap:wrap;gap:10px;font-family:\"Hanken Grotesk\",system-ui,sans-serif}.ds-btn-reject-outline{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:1px solid rgba(185,28,28,0.45);border-radius:10px;background:#ffffff;color:#b91c1c;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-reject-outline:hover{background:#fef2f2;border-color:#b91c1c}.ds-btn-reject-outline:focus-visible{outline:2px solid #0d7a5f;outline-offset:2px}.ds-btn-verified{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:none;border-radius:10px;background:#0d7a5f;color:#ffffff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),transform 150ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-verified:hover{background:#0a624c}.ds-btn-verified:active{transform:translateY(1px)}.ds-btn-verified:focus-visible{outline:2px solid #0d2933;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Navigation Bar",
+      "kind": "nav",
+      "refersTo": "navbar",
+      "description": "Slim 64px top bar with Jembatan Nusantara geometric CareConnect mark, four Indonesian links, direct Admin shortcut, and active emerald indicator.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-brand\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 40 40\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4.2 31.4V29.8A8.8 8.8 0 0 1 17.53 22.26\" stroke=\"#0d7a5f\" stroke-width=\"3.6\" stroke-linecap=\"butt\"/><path d=\"M22.3 26.65L23.72 28.08A5.2 5.2 0 0 0 31.61 27.46\" stroke=\"#0d7a5f\" stroke-width=\"3.6\" stroke-linecap=\"butt\"/><path d=\"M8.39 27.46A5.2 5.2 0 0 0 16.28 28.08L20.78 23.58A8.8 8.8 0 0 1 35.8 29.8V31.4\" stroke=\"#0d2933\" stroke-width=\"3.6\" stroke-linecap=\"butt\"/><path d=\"M20 7.8L21.15 11.45L24.1 12.6L21.15 13.75L20 17.4L18.85 13.75L15.9 12.6L18.85 11.45Z\" fill=\"#b45309\"/></svg><span translate=\"no\">CareConnect</span></div><nav class=\"ds-nav-links\" aria-label=\"Navigasi utama\"><a href=\"#beranda\" class=\"ds-nav-link ds-nav-link-active\" aria-current=\"page\">Beranda</a><a href=\"#kegiatan\" class=\"ds-nav-link\">Kegiatan</a><a href=\"#relawan\" class=\"ds-nav-link\">Relawan</a><a href=\"#tentang\" class=\"ds-nav-link\">Tentang</a></nav><div class=\"ds-nav-right\"><a href=\"#admin\" class=\"ds-nav-admin\">Admin</a><span class=\"ds-nav-avatar\" aria-label=\"Akun Admin\">AC</span></div></header>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 20px;border-bottom:1px solid #d5e0df;background:#ffffff;font-family:\"Hanken Grotesk\",system-ui,sans-serif}.ds-nav-brand{display:inline-flex;align-items:center;gap:8px;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.03em;color:#0d2933}.ds-nav-links{display:flex;align-items:center;gap:4px}.ds-nav-link{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;color:#41565e;font-size:14px;font-weight:600;text-decoration:none;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-nav-link:hover{background:#e9efef;color:#0f1f24}.ds-nav-link:focus-visible{outline:2px solid #0d7a5f;outline-offset:2px}.ds-nav-link-active{color:#0d2933}.ds-nav-link-active::after{content:\"\";position:absolute;right:12px;bottom:2px;left:12px;height:2px;border-radius:9999px;background:#0d7a5f}.ds-nav-right{display:flex;align-items:center;gap:10px}.ds-nav-admin{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid #7a9196;border-radius:8px;color:#0d2933;font-size:13px;font-weight:600;text-decoration:none}.ds-nav-admin:hover{background:#e9efef}.ds-nav-avatar{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;background:#0d7a5f;color:#ffffff;font-size:12px;font-weight:700}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-verified",
+      "description": "Sentence-case Indonesian semantic status capsules (12px floor, WCAG AA contrast).",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-verified\">Terverifikasi</span><span class=\"ds-badge ds-badge-pending\">Menunggu</span><span class=\"ds-badge ds-badge-rejected\">Ditolak</span><span class=\"ds-badge ds-badge-urgent\">14 hari lagi</span><span class=\"ds-badge ds-badge-sea\">Admin</span></div>",
+      "css": ".ds-badge-row{display:flex;flex-wrap:wrap;gap:8px;font-family:\"Hanken Grotesk\",system-ui,sans-serif}.ds-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;font-size:12px;font-weight:600;line-height:20px;font-variant-numeric:tabular-nums}.ds-badge-verified{background:#e6f5f0;color:#085e48;border:1px solid rgba(13,122,95,0.2)}.ds-badge-pending{background:#fef3c7;color:#92400e;border:1px solid rgba(180,83,9,0.2)}.ds-badge-rejected{background:#fef2f2;color:#b91c1c;border:1px solid rgba(185,28,28,0.2)}.ds-badge-urgent{background:#b45309;color:#ffffff}.ds-badge-sea{background:#0d2933;color:#ffffff}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Daylight form field with WCAG 1.4.11 slate boundary and single emerald focus outline.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-target-input\">Target donasi</label><input id=\"ds-target-input\" class=\"ds-input\" type=\"text\" placeholder=\"10.000.000…\" value=\"50.000.000\" /><span class=\"ds-hint\">Minimal Rp&nbsp;100.000.</span></div>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;max-width:320px;font-family:\"Hanken Grotesk\",system-ui,sans-serif}.ds-label{font-size:14px;font-weight:600;color:#0f1f24}.ds-input{min-height:44px;padding:10px 14px;border:1px solid #7a9196;border-radius:10px;background:#ffffff;color:#0f1f24;font-family:inherit;font-size:14px;font-variant-numeric:tabular-nums;caret-color:#0d7a5f;transition:border-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-input::placeholder{color:#536870}.ds-input:hover{border-color:#0d2933}.ds-input:focus-visible{border-color:#0d7a5f;outline:2px solid #0d7a5f;outline-offset:0}.ds-hint{font-size:12px;color:#536870}"
+    },
+    {
+      "name": "Campaign Project Card",
+      "kind": "card",
+      "refersTo": "card-project",
+      "description": "Unobstructed 16:10 photographic card with inline region-category metadata, verified progress bar, and calm hairline footer.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"><svg class=\"ds-card-art\" viewBox=\"0 0 320 200\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><rect width=\"320\" height=\"200\" fill=\"#143a47\"/><path d=\"M0 148 Q80 112 160 136 T320 120 L320 200 L0 200 Z\" fill=\"#0d2933\"/><path d=\"M0 172 Q96 150 192 166 T320 156 L320 200 L0 200 Z\" fill=\"#0d7a5f\" opacity=\"0.45\"/><circle cx=\"256\" cy=\"54\" r=\"18\" fill=\"#f59e0b\" opacity=\"0.22\"/><circle cx=\"256\" cy=\"54\" r=\"6\" fill=\"#f59e0b\"/></svg></div><div class=\"ds-card-body\"><div class=\"ds-card-kicker\"><span class=\"ds-card-region\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0d7a5f\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>Garut, Jabar</span><span class=\"ds-card-sep\" aria-hidden=\"true\"></span><span class=\"ds-card-cat\">Bencana Alam</span></div><h3 class=\"ds-card-title\">Bantu Korban Banjir Garut</h3><p class=\"ds-card-desc\">Bantuan kebutuhan pokok, air bersih, dan perbaikan rumah warga terdampak.</p><div class=\"ds-card-nums\"><strong class=\"ds-card-amt\">Rp&nbsp;12,8&nbsp;Jt</strong><span class=\"ds-card-target\">dari target Rp&nbsp;50,0&nbsp;Jt</span></div><div class=\"ds-card-track\"><div class=\"ds-card-fill\"></div></div><div class=\"ds-card-meta\"><span class=\"ds-card-pct\">26% terverifikasi</span><span class=\"ds-card-days\">120 hari lagi</span></div><div class=\"ds-card-footer\"><button type=\"button\" class=\"ds-card-donate\">Donasi</button><a href=\"#detail\" class=\"ds-card-detail\">Detail<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a></div></div></article>",
+      "css": ".ds-card{width:320px;overflow:hidden;border:1px solid #d5e0df;border-radius:16px;background:#ffffff;font-family:\"Hanken Grotesk\",system-ui,sans-serif;transition:border-color 200ms cubic-bezier(0.16,1,0.3,1)}.ds-card:hover{border-color:#7a9196}.ds-card-media{aspect-ratio:16/10;overflow:hidden;background:#e9efef}.ds-card-art{display:block;width:100%;height:100%}.ds-card-body{padding:20px;display:flex;flex-direction:column;gap:8px}.ds-card-kicker{display:flex;align-items:center;gap:8px;font-size:12px}.ds-card-region{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#0d2933}.ds-card-sep{width:1px;height:12px;background:#7a9196}.ds-card-cat{font-weight:500;color:#536870}.ds-card-title{margin:2px 0 0;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-0.02em;color:#0f1f24}.ds-card-desc{margin:0;font-size:14px;line-height:1.5;color:#41565e}.ds-card-nums{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}.ds-card-amt{font-family:\"Bricolage Grotesque\",system-ui,sans-serif;font-size:18px;font-weight:700;color:#0f1f24;font-variant-numeric:tabular-nums}.ds-card-target{font-size:12px;color:#536870;font-variant-numeric:tabular-nums}.ds-card-track{height:8px;border-radius:9999px;background:#e9efef;overflow:hidden}.ds-card-fill{height:100%;width:100%;transform:scaleX(0.26);transform-origin:left;border-radius:9999px;background:#0d7a5f}.ds-card-meta{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums}.ds-card-pct{font-weight:600;color:#085e48}.ds-card-days{color:#536870}.ds-card-footer{margin-top:10px;padding-top:14px;border-top:1px solid #d5e0df;display:flex;align-items:center;justify-content:space-between;gap:8px}.ds-card-donate{min-height:36px;padding:6px 16px;border:1px solid #7a9196;border-radius:9px;background:#ffffff;color:#0f1f24;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1),border-color 150ms cubic-bezier(0.16,1,0.3,1),color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-card-donate:hover{background:#0d2933;border-color:#0d2933;color:#ffffff}.ds-card-donate:focus-visible{outline:2px solid #0d7a5f;outline-offset:2px}.ds-card-detail{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#0d2933;text-decoration:none}.ds-card-detail:hover{color:#085e48}.ds-card-detail:focus-visible{outline:2px solid #0d7a5f;outline-offset:2px}"
+    },
+    {
+      "name": "Nusantara Atlas Beacon Pin",
+      "kind": "custom",
+      "refersTo": "atlas-pin-active",
+      "description": "Signature archipelago coastline with active-only amber pill, connector beam, and quiet inactive emerald survey dots.",
+      "html": "<div class=\"ds-atlas-frame\"><svg class=\"ds-atlas-svg\" viewBox=\"0 0 360 120\" aria-hidden=\"true\"><line x1=\"0\" y1=\"62\" x2=\"360\" y2=\"62\" stroke=\"#2a6274\" opacity=\"0.35\" stroke-dasharray=\"4 6\"/><path d=\"M46 26 L68 38 L94 64 L118 88 L104 98 L74 72 L42 38 Z\" fill=\"#174453\" stroke=\"#458ba0\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M168 38 L210 30 L222 66 L194 84 L164 68 Z\" fill=\"#174453\" stroke=\"#458ba0\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M84 62 L114 28 L348 28\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.35\" stroke-linecap=\"round\"/><circle cx=\"348\" cy=\"28\" r=\"3\" fill=\"#f59e0b\"/><circle cx=\"84\" cy=\"62\" r=\"14\" fill=\"#f59e0b\" opacity=\"0.18\"/><circle cx=\"84\" cy=\"62\" r=\"5\" fill=\"#f59e0b\" stroke=\"#0d2933\" stroke-width=\"2\"/><circle cx=\"196\" cy=\"56\" r=\"9\" fill=\"#5eead4\" opacity=\"0.14\"/><circle cx=\"196\" cy=\"56\" r=\"3.8\" fill=\"#5eead4\" stroke=\"#0d2933\" stroke-width=\"1.5\"/></svg><button type=\"button\" class=\"ds-pin-active\">Sumbar</button></div>",
+      "css": ".ds-atlas-frame{position:relative;width:360px;height:120px;border-radius:14px;background:#0d2933;overflow:hidden;font-family:\"Hanken Grotesk\",system-ui,sans-serif}.ds-atlas-svg{display:block;width:100%;height:100%}.ds-pin-active{position:absolute;top:49px;left:102px;padding:4px 10px;border:none;border-radius:9999px;background:#f59e0b;color:#0d2933;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-pin-active:hover{background:#e59008}.ds-pin-active:focus-visible{outline:2px solid #f59e0b;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Atlas Aksi Nusantara",
+    "overview": "CareConnect adopts the visual language of an Indonesian maritime-topographic civic relief atlas: calm, daylight-legible Coastal Survey White sheets anchored by a committed Deep Archipelago Sea hero band, crisp hairline survey divisions, unobstructed warm documentary photography, and restrained emerald and amber signals that denote verified truth and focused donation action. Rather than dressing a charity platform in sentimental pastels or generic SaaS cards, the system treats accountability as cartography — grounding every campaign on a Natural Earth 1:10m projected coastline of Indonesia while exposing the exact verification trail behind every Rupiah.\n\nThe architecture enforces a strict route-aware Two-Mode Split across shell, header, density, and footer. Public Persuade surfaces (Home, Kegiatan directory, Campaign Detail, About, and cartographic 404) pair editorial typography, hairline-divided category indices, unobstructed 16:10 photography, and a light architectural closing band above a dark editorial colophon footer — reserving full-bleed Deep Archipelago Sea strictly for the Home Atlas hero (where the sticky navbar opens seamlessly dark and transitions to white on scroll) and the right-hand cartographic panel of the full-height split-screen Auth routes. Internal Operate workspaces (Admin Panel, Riwayat Donasi, Galang Dana Saya, Relawan) switch to crisp light Pure Sheet White workbench headers, fused search and status toolbars, hairline KPI strips, slim one-line utility footers, and slide-over Audit Verification Drawers without marketing brochure chrome.\n\nTo preserve studio craft and prevent template drift, CareConnect deliberately rejects warm cream palettes, terracotta accents, rubber-stamped dark header slabs on internal pages, ALL-CAPS eyebrow labels, decorative 01/02/03/04 step circles, pastel icon-in-rounded-square tiles, single italic or recolored headline words, left-edge colored accent stripes, hard offset shadows, concentric radar SVG filler, competing solid red-and-green drawer footers, and double-dark closing banners above the dark footer.",
+    "keyCharacteristics": [
+      "Route-aware three-context shell: Persuade routes wear an editorial dark colophon footer (with a seamless dark-to-light navbar on Home); Operate routes use light workbench headers and a slim one-line utility footer; Auth routes render full-viewport 50/50 split screens with no global navbar or footer.",
+      "Real cartographic geography: static Natural Earth 1:10m Indonesia province coastlines and neighboring landmasses projected in Mercator onto a 1000×390 viewBox, reused on the Home Atlas hero, Campaign Detail field dossier, Auth backdrop, and cartographic 404.",
+      "Calm, unified CTA hierarchy: Lighthouse Signal Amber (#f59e0b with #0d2933 ink) anchors focused donation CTAs across Hero, Spotlight, Campaign Detail, and DonationModal; default grid cards use a quiet hairline footer (`Donasi` outline + `Detail` link); Admin drawers pair solid Topographic Emerald approvals with crisp destructive outline `Tolak` buttons.",
+      "Zero pastel icon-tile clutter: unboxed 16px Lucide icons, hairline-divided metric strips and tables, unobstructed 16:10 documentary photography, and 2-column desktop dialogs that fit within a single viewport without scroll clipping.",
+      "Expressive yet grounded typography pairing Bricolage Grotesque display headings with Hanken Grotesk UI prose, reserving JetBrains Mono strictly for coordinates, campaign reference codes (such as CC-SB-0004), and simulated bank account numbers."
+    ],
+    "rules": [
+      {
+        "name": "The Verified Beacon Rule",
+        "section": "colors",
+        "body": "Never place white text on bright amber (#f59e0b), which fails WCAG AA contrast. Use Lighthouse Signal Amber (#f59e0b) with Deep Archipelago Sea ink (#0d2933, 7.07:1 AAA) as the unified primary donation CTA across Hero, Spotlight, Campaign Detail, and DonationModal (switching its focus ring to #0d2933 on white surfaces), and use Maritime Beacon Amber (#b45309, 5.02:1 AA) with white text for urgent countdown badges and light-surface notification counters."
+      },
+      {
+        "name": "The Contrast-First Boundary Rule",
+        "section": "colors",
+        "body": "Every interactive control boundary must meet WCAG 1.4.11 non-text contrast (at least 3:1). Use Control Boundary Slate (#7a9196, 3.32:1 on white) for inputs, custom Radix dropdown triggers, and outline buttons on light surfaces, and Chart Sea Border (#5a8a99, 4.00:1 on Deep Archipelago Sea) for interactive controls resting on dark sea bands; reserve Survey Hairline (#d5e0df) and Deep Sea Line (#214d5c) strictly for structural dividers."
+      },
+      {
+        "name": "The No-Costume Monospace Rule",
+        "section": "typography",
+        "body": "Reserve JetBrains Mono strictly for geographic coordinates, campaign reference codes (CC-SB-0004), and simulated bank account numbers (8801-2026-0419). Never apply monospace as a technical costume to eyebrows, headings, navigation chrome, or mixed-prose UI labels; use Hanken Grotesk or Bricolage Grotesque with tabular numerals for Rupiah figures, percentages, and counts inside prose."
+      },
+      {
+        "name": "The 12px Legibility Floor Rule",
+        "section": "typography",
+        "body": "No visible text anywhere in the interface — including map pin labels, notification unread counters, badge pills, timestamps, or helper notes — may render smaller than 12px (0.75rem)."
+      },
+      {
+        "name": "The Single-Elevation Rule",
+        "section": "elevation",
+        "body": "Declare elevation once per surface: use either a 1px hairline border (for cards, tables, and inline panels on Coastal Survey White) or a soft offset shadow (for floating dropdown menus, notification popovers, dialogs, and slide-over drawers). Never combine a dark 1px border or ring with a wide soft shadow on the same element."
+      },
+      {
+        "name": "The No Nested Cards Rule",
+        "section": "elevation",
+        "body": "Never place a bordered rounded card inside another bordered rounded card. Inside modals, drawers, summary strips, and form panels, separate subsections with flush hairline dividers (border-t / divide-y / divide-x) or flat soft tonal fills such as Coastal Survey White (#f4f7f6) or Muted Tidal (#e9efef)."
+      }
+    ],
+    "dos": [
+      "Do preserve the route-aware shell split: full-bleed Deep Archipelago Sea belongs only on the Home hero band, the Auth split backdrop, and the Persuade editorial footer; keep all Operate workspaces and the Kegiatan directory on light Pure Sheet White headers with hairline-fused toolbars.",
+      "Do enforce tabular numerals on every Rupiah amount, percentage, countdown, and queue badge so figures stay vertically aligned as data updates.",
+      "Do pair focus outlines to their surrounding surface: Topographic Emerald (#0d7a5f) on light backgrounds, Deep Archipelago Sea (#0d2933) on verified buttons and Lighthouse Signal Amber buttons sitting on white cards, and Lighthouse Signal Amber (#f59e0b) on dark sea bands.",
+      "Do keep documentary photography unobstructed on cards and detail headers, placing region and category metadata on a clean inline hairline row above the title or beneath the image frame.",
+      "Do keep primary interactive hit targets at least 44px on touch viewports — including icon-only navbar controls, dialog and sheet close buttons, mobile card actions, pagination buttons, and file replace or delete actions.",
+      "Do animate only compositor-friendly properties (transform and opacity) using the Atlas exponential ease-out curve (cubic-bezier(0.16, 1, 0.3, 1)) wrapped in user reduced-motion preferences.",
+      "Do reset or synchronize local form state whenever a mounted modal or drawer reopens or switches its target record, and release every created object URL on cleanup."
+    ],
+    "donts": [
+      "Don't introduce warm cream (#f4f1ea), terracotta (#d97757), or unapproved legacy display fonts (DM Serif Display, Plus Jakarta Sans, Inter, Playfair Display, Space Grotesk).",
+      "Don't stamp dark #0d2933 marketing header slabs onto Operate workspaces or place a dark rounded CTA banner directly above the dark editorial footer.",
+      "Don't add ALL-CAPS eyebrow labels, decorative 01/02/03/04 step badges, pastel icon-in-rounded-square tiles, concentric radar SVG filler, or single italic or recolored headline accent words.",
+      "Don't place solid red and solid green buttons side by side in review drawers; keep the affirmative approval solid emerald and style rejection as a crisp destructive outline button.",
+      "Don't leak raw UUID hashes in UI labels, invent fake clickable contact details above a demo disclaimer, join metadata with decorative middle dots, or use generic transition-all utilities.",
+      "Don't use raw unstyled select menus for campaign filters/selectors or auto-committing dropdowns for financial status changes; use Radix DropdownMenu controls and explicit drawer review actions.",
+      "Don't place a duplicate main landmark inside page components — App.jsx owns the single main landmark (id main-content) paired with the skip link."
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AUTH_EVENT, api, clearSession, getStoredUser, isTokenExpired, saveSession } from '../lib/api';
+import { queryClient } from '../lib/queryClient';
 import { AuthContext } from './auth-context';
 
 /** Sesi hanya dianggap sah bila tokennya ada dan belum kedaluwarsa. */
@@ -13,19 +14,19 @@ export function AuthProvider({ children }) {
     if (!user && getStoredUser()) clearSession();
   }, [user]);
 
-  /**
-   * api.js membersihkan sesi begitu menerima 401 dari token kedaluwarsa.
-   * Listener ini membuat UI ikut berubah tanpa perlu refresh halaman —
-   * sebelumnya token yang sudah expired tetap terlihat seperti "masih login".
-   */
   useEffect(() => {
-    const sync = (event) => setUser(event.detail?.user ?? null);
+    const sync = (event) => {
+      const nextUser = event.detail?.user ?? null;
+      setUser(nextUser);
+      if (!nextUser) queryClient.clear();
+    };
     window.addEventListener(AUTH_EVENT, sync);
     return () => window.removeEventListener(AUTH_EVENT, sync);
   }, []);
 
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password }, { auth: false });
+    queryClient.clear();
     saveSession(data);
     setUser(data.user);
     return data;
@@ -42,6 +43,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     clearSession();
+    queryClient.clear();
     setUser(null);
   }, []);
 

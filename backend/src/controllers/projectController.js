@@ -20,7 +20,8 @@ export const getAllProjects = asyncHandler(async (req, res) => {
   // `items` dikeluarkan dari meta. Sebelumnya seluruh hasil model dioper apa
   // adanya sebagai meta, sehingga daftar project terkirim dua kali dalam satu
   // response — pemborosan yang paling terasa justru di endpoint publik ini.
-  const { items, ...meta } = await listApprovedProjects(req.query);
+  const { search, category, sort, page, limit } = req.query;
+  const { items, ...meta } = await listApprovedProjects({ search, category, sort, page, limit });
   return ok(res, items, 'Data project berhasil diambil.', meta);
 });
 

@@ -1,61 +1,167 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import Logo from './Logo';
-import styles from './Footer.module.css';
 
-function Footer() {
-  return (
-    <footer className={styles.footer}>
-      <div className={`container ${styles.footerContainer}`}>
-        <div className={styles.footerMain}>
-          <div className={styles.footerBrand}>
-            <div className={styles.brandGroup}>
-              <div className={styles.logoMark} aria-hidden="true">
-                <Logo size={44} variant="light" decorative />
-              </div>
-              <div className={styles.logoTextGroup}>
-                <span className={styles.eyebrow}>INDONESIA • CHARITY, SAFELY</span>
-                <h2 className={styles.footerLogoText}>CareConnect</h2>
-                <p className={styles.footerTagline}>
-                  Jembatan aman antara donatur dan kegiatan sosial yang bisa kamu percaya.
-                </p>
-                <p className={styles.footerSubTagline}>
-                  Setiap galang dana ditinjau admin, dan setiap donasi diverifikasi sebelum dihitung.
-                </p>
-              </div>
-            </div>
+function Footer({ variant = 'editorial' }) {
+  const { user, isAdmin } = useAuth();
+
+  if (variant === 'utility') {
+    return (
+      <footer className="border-t border-border bg-canvas py-4 text-xs text-ink-muted">
+        <div className="container flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-3">
+            <span translate="no" className="font-display font-bold text-ink">
+              CareConnect
+            </span>
+            <span className="h-3 w-px bg-border-strong" aria-hidden="true" />
+            <span>Simulasi portofolio lokal</span>
           </div>
 
-          <div className={styles.footerLinks}>
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>PLATFORM</h4>
-              <Link to="/projects">Semua Charity</Link>
-              {/* Sebelumnya menunjuk ke /volunteer yang tidak pernah terdaftar sebagai route. */}
-              <Link to="/relawan">Jadi Relawan</Link>
-              <Link to="/about">Tentang Kami</Link>
+          <nav className="flex flex-wrap items-center gap-5" aria-label="Tautan ringkas">
+            <Link
+              to="/"
+              className="font-medium text-ink-secondary transition-[color] duration-150 hover:text-sea focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verified"
+            >
+              Beranda
+            </Link>
+            <Link
+              to="/projects"
+              className="font-medium text-ink-secondary transition-[color] duration-150 hover:text-sea focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verified"
+            >
+              Kegiatan
+            </Link>
+            <Link
+              to="/about"
+              className="font-medium text-ink-secondary transition-[color] duration-150 hover:text-sea focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verified"
+            >
+              Tentang
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="border-t border-sea-line bg-sea text-white">
+      <div className="container py-12 md:py-16">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-6">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+            >
+              <Logo size={36} variant="light" decorative />
+              <span translate="no" className="font-display text-xl font-extrabold tracking-[-0.03em] text-white">
+                CareConnect
+              </span>
+            </Link>
+
+            <p className="max-w-md text-sm leading-relaxed text-sea-muted">
+              Platform donasi dan relawan Nusantara yang menempatkan verifikasi sebagai inti. Setiap kegiatan ditinjau
+              admin sebelum tayang, dan progres dihitung ulang hanya dari bukti transfer yang dinyatakan valid.
+            </p>
+
+            <p className="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs text-sea-soft tabular-nums">
+              <span>6°LU–11°LS</span>
+              <span>95°BT–141°BT</span>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 lg:col-span-6 lg:justify-self-end lg:gap-16">
+            <div className="space-y-3">
+              <h2 className="font-display text-sm font-bold text-white">Platform</h2>
+              <ul className="space-y-2.5 text-sm text-sea-muted">
+                <li>
+                  <Link
+                    to="/projects"
+                    className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                  >
+                    Semua Kegiatan
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/relawan"
+                    className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                  >
+                    Jadi Relawan
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/about"
+                    className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                  >
+                    Tentang CareConnect
+                  </Link>
+                </li>
+              </ul>
             </div>
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>AKUN</h4>
-              <Link to="/login">Masuk</Link>
-              <Link to="/register">Daftar Akun</Link>
-              <Link to="/riwayat-donasi">Riwayat Donasi</Link>
-              <Link to="/galang-dana-saya">Galang Dana Saya</Link>
-            </div>
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>KONTAK</h4>
-              <a href="mailto:halo@careconnect.id" className={styles.contactEmail}>
-                halo@careconnect.id
-              </a>
-              <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
-                +62 812 3456 7890
-              </a>
+
+            <div className="space-y-3">
+              <h2 className="font-display text-sm font-bold text-white">Akun</h2>
+              <ul className="space-y-2.5 text-sm text-sea-muted">
+                {!user && (
+                  <>
+                    <li>
+                      <Link
+                        to="/login"
+                        className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                      >
+                        Masuk
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/register"
+                        className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                      >
+                        Daftar Akun
+                      </Link>
+                    </li>
+                  </>
+                )}
+                <li>
+                  <Link
+                    to="/riwayat-donasi"
+                    className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                  >
+                    Riwayat Donasi
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/galang-dana-saya"
+                    className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                  >
+                    Galang Dana Saya
+                  </Link>
+                </li>
+                {isAdmin && (
+                  <li>
+                    <Link
+                      to="/admin"
+                      className="transition-[color] duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beacon-bright"
+                    >
+                      Panel Admin
+                    </Link>
+                  </li>
+                )}
+              </ul>
             </div>
           </div>
         </div>
 
-        <p className={styles.footerNote}>
-          Proyek pembelajaran — seluruh data dan kegiatan yang ditampilkan bersifat demo, bukan penggalangan dana
-          sungguhan.
-        </p>
+        <div className="mt-10 flex flex-col gap-2 border-t border-sea-line pt-6 text-xs leading-relaxed text-sea-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Demonstrasi portofolio lokal. Seluruh kampanye, rekening simulasi, dan bukti transfer bersifat fiktif, bukan
+            penggalangan dana sungguhan.
+          </p>
+          <p translate="no" className="shrink-0 text-xs font-medium text-sea-soft">
+            CareConnect
+          </p>
+        </div>
       </div>
     </footer>
   );

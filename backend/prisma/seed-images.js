@@ -1,18 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { ensureUploadDir } from '../src/services/fileStorage.js';
 
 /**
  * Pembuat gambar demo untuk seed.
  *
- * Kenapa digambar sendiri, bukan mengunduh foto stok: repo tidak perlu menampung
- * binary berlisensi tidak jelas, dan hasilnya deterministik — seed bisa jalan di
- * mesin mana pun tanpa koneksi internet. Template ditulis sebagai SVG lalu
- * dirender sharp menjadi PNG raster, karena SVG sengaja tidak termasuk format
- * yang diizinkan fileStorage (SVG bisa memuat <script>).
+ * Kampanye bawaan memuat foto dokumenter offline dari `prisma/seed-assets/<id>.jpg`
+ * lalu di-encode ulang oleh sharp menjadi PNG raster `<uuid>.png` di folder upload
+ * agar deterministik tanpa ketergantungan internet. Jika aset foto belum tersedia
+ * (mis. untuk kampanye tambahan), fungsi fallback ke template SVG topografis
+ * bernuansa Atlas Aksi Nusantara yang juga dirender menjadi PNG raster.
  */
+
+const SEED_ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'seed-assets');
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SANS = "'Segoe UI', 'Noto Sans', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
 const MONO = "'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', monospace";
@@ -70,16 +74,16 @@ const seededRandom = (seed) => {
 };
 
 /**
- * Satu template per kategori. Ikon digambar pada grid 24x24 lalu diperbesar saat
- * ditempel, sehingga semua kategori punya bobot visual yang sama. Paletnya tetap
- * berada dalam keluarga hijau CareConnect; kategori dibedakan lewat ikon, label,
- * komposisi, dan variasi terang-gelap, bukan warna pelangi.
+ * Template fallback per kategori bernuansa Atlas Aksi Nusantara (Deep Archipelago
+ * Sea, Verified Emerald, Maritime Beacon Amber). Hanya dipakai jika aset foto
+ * offline di `prisma/seed-assets/<id>.jpg` tidak tersedia.
  */
 const CATEGORY_TEMPLATES = {
   PENDIDIKAN: {
     label: 'Pendidikan',
-    from: '#123b31',
-    to: '#367d67',
+    from: '#0D2933',
+    to: '#1A4B5C',
+    accent: '#0D7A5F',
     icon: `
       <path d="M2 8.4 L12 3.4 L22 8.4 L12 13.4 Z" />
       <path d="M6.2 10.6 V16.2 C6.2 16.2 8.6 18.4 12 18.4 C15.4 18.4 17.8 16.2 17.8 16.2 V10.6" />
@@ -87,24 +91,27 @@ const CATEGORY_TEMPLATES = {
   },
   KESEHATAN: {
     label: 'Kesehatan',
-    from: '#173f35',
-    to: '#5c9b82',
+    from: '#0D2933',
+    to: '#0D7A5F',
+    accent: '#D97706',
     icon: `
       <path d="M12 20.6 C12 20.6 3.2 15.2 3.2 9.4 A4.3 4.3 0 0 1 12 6.8 A4.3 4.3 0 0 1 20.8 9.4 C20.8 15.2 12 20.6 12 20.6 Z" />
       <path d="M6.6 12.2 H9.4 L10.9 9.3 L13.2 14.8 L14.7 12.2 H17.4" />`,
   },
   LINGKUNGAN: {
     label: 'Lingkungan',
-    from: '#0d503d',
-    to: '#62ae7d',
+    from: '#0A2E2A',
+    to: '#0D7A5F',
+    accent: '#5EEAD4',
     icon: `
       <path d="M20.4 3.6 C20.4 3.6 8.2 3.2 5.6 9.9 C3.5 15.3 9 19.2 12.8 18.3 C18.4 17 20.4 9.8 20.4 3.6 Z" />
       <path d="M7.2 20.4 C9.4 15 13.6 11.2 17.8 9" />`,
   },
   BENCANA_ALAM: {
     label: 'Bencana Alam',
-    from: '#153b31',
-    to: '#4d8b72',
+    from: '#0D2933',
+    to: '#1E4250',
+    accent: '#D97706',
     icon: `
       <path d="M12 2.8 L19.4 12.2 H4.6 Z" />
       <path d="M12 6.6 V9.2" />
@@ -114,8 +121,9 @@ const CATEGORY_TEMPLATES = {
   },
   SOSIAL: {
     label: 'Sosial',
-    from: '#104638',
-    to: '#499474',
+    from: '#0D2933',
+    to: '#144D57',
+    accent: '#D97706',
     icon: `
       <circle cx="12" cy="7.2" r="3.2" />
       <path d="M5.6 20 C5.6 16.2 8.5 13.6 12 13.6 C15.5 13.6 18.4 16.2 18.4 20" />
@@ -126,8 +134,9 @@ const CATEGORY_TEMPLATES = {
   },
   PANTI_ASUHAN: {
     label: 'Panti Asuhan',
-    from: '#203f36',
-    to: '#72a990',
+    from: '#102F3B',
+    to: '#1F5663',
+    accent: '#D97706',
     icon: `
       <path d="M2.6 11.2 L12 3.2 L21.4 11.2" />
       <path d="M5.2 9.4 V20.6 H18.8 V9.4" />
@@ -135,8 +144,9 @@ const CATEGORY_TEMPLATES = {
   },
   INFRASTRUKTUR: {
     label: 'Infrastruktur',
-    from: '#173a32',
-    to: '#4c8874',
+    from: '#0D2933',
+    to: '#184A5A',
+    accent: '#0D7A5F',
     icon: `
       <path d="M1.8 16.6 H22.2" />
       <path d="M12 16.6 V2.8" />
@@ -148,8 +158,9 @@ const CATEGORY_TEMPLATES = {
   },
   LAINNYA: {
     label: 'Lainnya',
-    from: '#12392f',
-    to: '#7aaa90',
+    from: '#0D2933',
+    to: '#143A47',
+    accent: '#0D7A5F',
     icon: `
       <path d="M3.2 10.4 H20.8 V20.8 H3.2 Z" />
       <path d="M2 6.4 H22 V10.4 H2 Z" />
@@ -162,34 +173,34 @@ const CATEGORY_TEMPLATES = {
 const templateFor = (category) => CATEGORY_TEMPLATES[category] ?? CATEGORY_TEMPLATES.LAINNYA;
 
 /**
- * Kartu project 3:2 — rasio yang dipakai ProjectCard di frontend.
- *
- * Judul project sengaja TIDAK ikut digambar. Frontend sudah mencetaknya sebagai
- * teks tepat di bawah gambar (dan sebagai <h1> di halaman detail), jadi menaruhnya
- * di artwork membuat judul tampil dobel, memaksa overlay status jadi hampir buram
- * total agar teksnya tidak tembus, dan bikin gambar basi begitu pemilik project
- * mengubah judulnya selagi pending.
- *
- * Konsekuensinya kategori yang sama akan menghasilkan gambar kembar, maka
- * komposisinya divariasikan dari `id` project: sudut gradien, bobot ikon, serta
- * jumlah/posisi/ukuran lingkaran dekoratif. Ikon dan badge tetap menandai kategori.
+ * Fallback kartu project 3:2 bernuansa garis kontur maritim Atlas Aksi Nusantara.
+ * Sengaja tanpa teks agar tidak bertabrakan dengan badge kategori di UI atau
+ * terpotong pada rasio 16:10 / 16:9.
  */
 const projectSvg = ({ id, category }) => {
   const theme = templateFor(category);
   const rand = seededRandom(hashString(`${category}:${id}`));
 
-  const angle = ((20 + rand() * 140) * Math.PI) / 180;
+  const angle = ((25 + rand() * 130) * Math.PI) / 180;
   const [dx, dy] = [Math.cos(angle) / 2, Math.sin(angle) / 2];
-  const { from, to } = theme;
+  const { from, to, accent } = theme;
 
-  // Ikon tetap di tengah horizontal supaya kategori terbaca konsisten; hanya bobotnya yang bergeser.
-  const scale = 12.2 + rand() * 1.8;
-  const iconY = 245 + (-18 + rand() * 36);
+  const scale = 10.4 + rand() * 1.4;
+  const iconY = 296 + (-12 + rand() * 24);
+  const ridgeCx = Math.round(180 + rand() * 540);
+  const ridgeCy = Math.round(160 + rand() * 280);
 
-  const blobs = Array.from({ length: 3 + Math.floor(rand() * 3) }, () => {
-    const [cx, cy] = [Math.round(-40 + rand() * 980), Math.round(-40 + rand() * 680)];
-    return `<circle cx="${cx}" cy="${cy}" r="${Math.round(80 + rand() * 180)}" opacity="${(0.04 + rand() * 0.07).toFixed(3)}" />`;
+  // Garis kontur topografis konsentris deterministik + titik suar kecil.
+  const contours = Array.from({ length: 5 }, (_, idx) => {
+    const rx = 140 + idx * 78 + Math.round(rand() * 18);
+    const ry = 88 + idx * 52 + Math.round(rand() * 14);
+    const rot = Math.round(-18 + rand() * 36);
+    const opacity = (0.14 - idx * 0.02).toFixed(3);
+    return `<ellipse cx="${ridgeCx}" cy="${ridgeCy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${ridgeCx} ${ridgeCy})" fill="none" stroke="#F4F7F6" stroke-width="1.2" opacity="${opacity}" />`;
   }).join('\n    ');
+
+  const beaconX = Math.round(120 + rand() * 660);
+  const beaconY = Math.round(96 + rand() * 408);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
   <defs>
@@ -197,28 +208,36 @@ const projectSvg = ({ id, category }) => {
       <stop offset="0" stop-color="${from}" />
       <stop offset="1" stop-color="${to}" />
     </linearGradient>
+    <radialGradient id="glow" cx="${(beaconX / 900).toFixed(3)}" cy="${(beaconY / 600).toFixed(3)}" r="0.55">
+      <stop offset="0" stop-color="${accent}" stop-opacity="0.28" />
+      <stop offset="1" stop-color="${accent}" stop-opacity="0" />
+    </radialGradient>
   </defs>
 
   <rect width="900" height="600" fill="url(#bg)" />
-  <g fill="#ffffff">
-    ${blobs}
+  <rect width="900" height="600" fill="url(#glow)" />
+
+  <g stroke="#F4F7F6" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="150" x2="900" y2="150" />
+    <line x1="0" y1="300" x2="900" y2="300" />
+    <line x1="0" y1="450" x2="900" y2="450" />
+    <line x1="225" y1="0" x2="225" y2="600" />
+    <line x1="450" y1="0" x2="450" y2="600" />
+    <line x1="675" y1="0" x2="675" y2="600" />
   </g>
 
+  <g>
+    ${contours}
+  </g>
+
+  <circle cx="${beaconX}" cy="${beaconY}" r="18" fill="${accent}" opacity="0.16" />
+  <circle cx="${beaconX}" cy="${beaconY}" r="5" fill="${accent}" opacity="0.88" />
+
+  <circle cx="450" cy="${iconY.toFixed(1)}" r="158" fill="#0D2933" fill-opacity="0.34" stroke="#F4F7F6" stroke-opacity="0.18" stroke-width="1.5" />
   <g transform="translate(${(450 - 12 * scale).toFixed(1)} ${(iconY - 12 * scale).toFixed(1)}) scale(${scale.toFixed(2)})"
-     fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.2" stroke-linecap="round"
+     fill="none" stroke="#F4F7F6" stroke-opacity="0.94" stroke-width="1.25" stroke-linecap="round"
      stroke-linejoin="round">${theme.icon}
   </g>
-
-  <!--
-    Sengaja tanpa teks sama sekali.
-
-    Gambar dipotong ke 16/9 di kartu dan rasio lain di halaman detail, jadi apa
-    pun yang diletakkan dekat tepi atas/bawah pasti terpotong di salah satu
-    tempat. Wordmark di kiri atas juga bertabrakan dengan badge kategori yang
-    sudah dirender di atasnya oleh UI. Kategori sendiri sudah tersampaikan lewat
-    warna, ikon, dan badge di kartu — mencetaknya lagi ke dalam gambar hanya
-    mengulang informasi yang sama.
-  -->
 </svg>`;
 };
 
@@ -305,6 +324,29 @@ const renderPng = async (svg) => {
   return filename;
 };
 
+const loadSeedAsset = async (id) => {
+  if (typeof id !== 'string' || !UUID_PATTERN.test(id)) return null;
+  const assetPath = path.join(SEED_ASSETS_DIR, `${id}.jpg`);
+  try {
+    return await fsp.readFile(assetPath);
+  } catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+};
+
+const renderAssetPng = async (buffer) => {
+  const dir = ensureUploadDir();
+  // Nama wajib <uuid>.png: hanya pola itu yang diloloskan resolveStoredFile saat file dilayani.
+  const filename = `${randomUUID()}.png`;
+  await sharp(buffer)
+    .rotate()
+    .resize(900, 600, { fit: 'cover', position: 'centre' })
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(dir, filename));
+  return filename;
+};
+
 /** Kosongkan gambar seed sebelumnya supaya folder upload tidak menumpuk tiap kali seed diulang. */
 export const clearGeneratedImages = async () => {
   const dir = ensureUploadDir();
@@ -313,7 +355,11 @@ export const clearGeneratedImages = async () => {
   return stale.length;
 };
 
-export const generateProjectImage = ({ id, category }) => renderPng(projectSvg({ id, category }));
+export const generateProjectImage = async ({ id, category }) => {
+  const asset = await loadSeedAsset(id);
+  if (asset) return renderAssetPng(asset);
+  return renderPng(projectSvg({ id, category }));
+};
 
 export const generateProofImage = ({ amount, donorName, projectTitle, reference, paidAt }) =>
   renderPng(proofSvg({ amount, donorName, projectTitle, reference, paidAt }));

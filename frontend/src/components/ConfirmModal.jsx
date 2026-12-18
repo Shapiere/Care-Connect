@@ -1,50 +1,71 @@
-import useModalBehavior from '../hooks/useModalBehavior';
-import styles from './ConfirmModal.module.css';
+import { AlertTriangle, ShieldCheck } from 'lucide-react';
+import { cn } from '../lib/cn';
+import { Button } from './ui/Button';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogTitle } from './ui/Dialog';
 
-export default function ConfirmModal({ isOpen, ...props }) {
-  if (!isOpen) return null;
-  return <ConfirmDialog {...props} />;
+/** Menyorot judul kegiatan yang diapit tanda kutip agar target aksi langsung terbaca jelas. */
+function renderMessageWithEmphasis(message) {
+  if (typeof message !== 'string') return message;
+  const parts = message.split(/([“"][^”"]+[”"])/g);
+  if (parts.length === 1) return message;
+
+  return parts.map((part, index) =>
+    /^[“"].+[”"]$/.test(part) ? (
+      <strong key={index} className="font-semibold text-ink">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
 }
 
-// Dipisah supaya hook tidak dipanggil secara kondisional saat modal tertutup.
-function ConfirmDialog({
+export default function ConfirmModal({
+  isOpen,
   title,
   message,
   confirmLabel = 'Hapus',
-  loadingLabel = 'Menghapus...',
+  loadingLabel = 'Menghapus…',
+  cancelLabel = 'Batal',
+  tone = 'danger',
   onConfirm,
   onCancel,
-  isLoading,
+  isLoading = false,
 }) {
-  const { ref, onOverlayClick } = useModalBehavior(onCancel);
+  const isDanger = tone === 'danger';
+  const Icon = isDanger ? AlertTriangle : ShieldCheck;
 
   return (
-    <div className={styles.overlay} onClick={onOverlayClick}>
-      <div
-        className={styles.modal}
-        ref={ref}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-title"
-        aria-describedby="confirm-message"
-      >
-        <div className={styles.content}>
-          <h2 className={styles.title} id="confirm-title">
-            {title}
-          </h2>
-          <p className={styles.message} id="confirm-message">
-            {message}
-          </p>
-        </div>
-        <div className={styles.footer}>
-          <button type="button" className={styles.cancelBtn} onClick={onCancel} disabled={isLoading}>
-            Batal
-          </button>
-          <button type="button" className={styles.confirmBtn} onClick={onConfirm} disabled={isLoading}>
+    <Dialog
+      open={Boolean(isOpen)}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !isLoading) onCancel?.();
+      }}
+    >
+      <DialogContent size="sm" role="alertdialog" hideCloseButton={isLoading}>
+        <DialogBody className="space-y-2.5 pt-6 pr-12 pb-5">
+          <div className="flex items-center gap-2.5">
+            <Icon
+              className={cn('h-[18px] w-[18px] shrink-0', isDanger ? 'text-danger' : 'text-verified')}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+            <DialogTitle className="text-lg">{title}</DialogTitle>
+          </div>
+          <DialogDescription className="text-sm leading-relaxed text-ink-secondary">
+            {renderMessageWithEmphasis(message)}
+          </DialogDescription>
+        </DialogBody>
+
+        <DialogFooter className="bg-surface">
+          <Button variant="outline" onClick={onCancel} disabled={isLoading}>
+            {cancelLabel}
+          </Button>
+          <Button variant={isDanger ? 'danger' : tone} onClick={onConfirm} disabled={isLoading}>
             {isLoading ? loadingLabel : confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,9 +1,12 @@
+import { cn } from '../lib/cn';
+
+/** Mark Jembatan Nusantara CareConnect: dua lengkung jembatan saling terkait di bawah bintang kompas. */
 function Logo({ size = 32, className = '', variant = 'default', decorative = false }) {
   const isLight = variant === 'light';
   const colors = {
-    outer: isLight ? '#8ee1c7' : '#0b6b57',
-    inner: isLight ? '#ecf8f4' : '#173e34',
-    connector: isLight ? '#79b8a4' : '#7aaa98',
+    bridgeLeft: isLight ? '#5eead4' : '#0d7a5f',
+    bridgeRight: isLight ? '#ffffff' : '#0d2933',
+    star: isLight ? '#f59e0b' : '#b45309',
   };
 
   return (
@@ -13,16 +16,32 @@ function Logo({ size = 32, className = '', variant = 'default', decorative = fal
       viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      translate="no"
+      className={cn('shrink-0', className)}
       {...(decorative ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': 'CareConnect' })}
     >
-      <path d="M28.5 9.4a13.2 13.2 0 1 0 0 21.2" stroke={colors.outer} strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M25.8 15a7.1 7.1 0 1 0 0 10" stroke={colors.inner} strokeWidth="3.2" strokeLinecap="round" />
-      <path d="m25.8 15 2.7-5.6M25.8 25l2.7 5.6" stroke={colors.connector} strokeWidth="1.5" />
-      <circle cx="28.5" cy="9.4" r="2.2" fill={colors.outer} />
-      <circle cx="28.5" cy="30.6" r="2.2" fill={colors.outer} />
-      <circle cx="25.8" cy="15" r="1.7" fill={colors.inner} />
-      <circle cx="25.8" cy="25" r="1.7" fill={colors.inner} />
+      <path
+        d="M4.2 31.4V29.8A8.8 8.8 0 0 1 17.53 22.26"
+        stroke={colors.bridgeLeft}
+        strokeWidth="3.6"
+        strokeLinecap="butt"
+      />
+      <path
+        d="M22.3 26.65L23.72 28.08A5.2 5.2 0 0 0 31.61 27.46"
+        stroke={colors.bridgeLeft}
+        strokeWidth="3.6"
+        strokeLinecap="butt"
+      />
+      <path
+        d="M8.39 27.46A5.2 5.2 0 0 0 16.28 28.08L20.78 23.58A8.8 8.8 0 0 1 35.8 29.8V31.4"
+        stroke={colors.bridgeRight}
+        strokeWidth="3.6"
+        strokeLinecap="butt"
+      />
+      <path
+        d="M20 7.8L21.15 11.45L24.1 12.6L21.15 13.75L20 17.4L18.85 13.75L15.9 12.6L18.85 11.45Z"
+        fill={colors.star}
+      />
     </svg>
   );
 }

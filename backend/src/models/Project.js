@@ -2,11 +2,17 @@ import prisma from '../config/prisma.js';
 
 const ownerSelect = { owner: { select: { id: true, name: true } } };
 
+const PROJECT_SORT_ORDER = {
+  newest: { created_at: 'desc' },
+  ending_soon: [{ deadline: 'asc' }, { created_at: 'desc' }],
+  most_funded: [{ current_donation: 'desc' }, { created_at: 'desc' }],
+};
+
 /**
  * Daftar project publik. Hanya status `approved` yang pernah keluar dari sini —
  * project pending/rejected tidak boleh bocor ke halaman publik.
  */
-export const listApprovedProjects = async ({ search, category, page = 1, limit = 12 }) => {
+export const listApprovedProjects = async ({ search, category, sort = 'newest', page = 1, limit = 12 }) => {
   const where = {
     status: 'approved',
     ...(category ? { category } : {}),
@@ -20,11 +26,13 @@ export const listApprovedProjects = async ({ search, category, page = 1, limit =
       : {}),
   };
 
+  const orderBy = PROJECT_SORT_ORDER[sort] ?? PROJECT_SORT_ORDER.newest;
+
   const [items, total] = await Promise.all([
     prisma.project.findMany({
       where,
       include: ownerSelect,
-      orderBy: { created_at: 'desc' },
+      orderBy,
       skip: (page - 1) * limit,
       take: limit,
     }),

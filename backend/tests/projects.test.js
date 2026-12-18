@@ -40,6 +40,46 @@ describe('GET /api/projects', () => {
     expect(res.body.meta).not.toHaveProperty('items');
     expect(prismaMock.project.findMany.mock.calls[0][0]).toMatchObject({ skip: 12, take: 12 });
   });
+
+  it('mengurutkan default berdasarkan terbaru (newest)', async () => {
+    prismaMock.project.findMany.mockResolvedValue([]);
+    prismaMock.project.count.mockResolvedValue(0);
+
+    const res = await request(app).get('/api/projects');
+
+    expect(res.status).toBe(200);
+    expect(prismaMock.project.findMany.mock.calls[0][0].orderBy).toEqual({ created_at: 'desc' });
+  });
+
+  it('mendukung pengurutan ending_soon berdasarkan tenggat terdekat', async () => {
+    prismaMock.project.findMany.mockResolvedValue([]);
+    prismaMock.project.count.mockResolvedValue(0);
+
+    const res = await request(app).get('/api/projects').query({ sort: 'ending_soon' });
+
+    expect(res.status).toBe(200);
+    expect(prismaMock.project.findMany.mock.calls[0][0].orderBy).toEqual([{ deadline: 'asc' }, { created_at: 'desc' }]);
+  });
+
+  it('mendukung pengurutan most_funded berdasarkan dana terkumpul terbesar', async () => {
+    prismaMock.project.findMany.mockResolvedValue([]);
+    prismaMock.project.count.mockResolvedValue(0);
+
+    const res = await request(app).get('/api/projects').query({ sort: 'most_funded' });
+
+    expect(res.status).toBe(200);
+    expect(prismaMock.project.findMany.mock.calls[0][0].orderBy).toEqual([
+      { current_donation: 'desc' },
+      { created_at: 'desc' },
+    ]);
+  });
+
+  it('menolak nilai sort yang tidak valid', async () => {
+    const res = await request(app).get('/api/projects').query({ sort: 'random_sql' });
+
+    expect(res.status).toBe(400);
+    expect(prismaMock.project.findMany).not.toHaveBeenCalled();
+  });
 });
 
 describe('GET /api/projects/:id', () => {

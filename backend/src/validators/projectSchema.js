@@ -12,6 +12,8 @@ export const PROJECT_CATEGORIES = [
   'LAINNYA',
 ];
 
+export const PROJECT_SORTS = ['newest', 'ending_soon', 'most_funded'];
+
 const startOfToday = () => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -48,6 +50,7 @@ export const updateProjectSchema = z
 export const listProjectsQuerySchema = z.object({
   search: z.string().trim().max(150).optional(),
   category: z.enum(PROJECT_CATEGORIES).optional(),
+  sort: z.enum(PROJECT_SORTS, { message: 'Pilihan urutan tidak valid.' }).default('newest'),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),
 });
